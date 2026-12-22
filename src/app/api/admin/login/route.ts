@@ -45,11 +45,20 @@ export async function POST(req: Request) {
     });
 
     if (!matches) {
-      return NextResponse.json(
-        { success: false, message: "Invalid admin password." },
-        { status: 401 }
-      );
-    }
+  return NextResponse.json(
+    {
+      success: false,
+      message: "Invalid admin password.",
+      diagnostic: {
+        passwordConfigured: Boolean(expected),
+        configuredLength: expected?.length ?? 0,
+        suppliedLength: password.length,
+        passwordsMatch: matches,
+      },
+    },
+    { status: 401 }
+  );
+}
 
     await createAdminSession();
 
