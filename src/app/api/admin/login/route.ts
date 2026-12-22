@@ -34,7 +34,17 @@ export async function POST(req: Request) {
       );
     }
 
-    if (!verifyAdminPassword(password)) {
+    const expected = process.env.ADMIN_PASSWORD;
+    const matches = verifyAdminPassword(password);
+
+    console.info("[ADMIN_LOGIN_DIAGNOSTIC]", {
+      passwordConfigured: Boolean(expected),
+      configuredLength: expected?.length ?? 0,
+      suppliedLength: password.length,
+      passwordsMatch: matches,
+    });
+
+    if (!matches) {
       return NextResponse.json(
         { success: false, message: "Invalid admin password." },
         { status: 401 }

@@ -2,16 +2,15 @@ import { type NextRequest, NextResponse } from "next/server";
 import {
   aiUploadRatelimit,
   paperRequestRatelimit,
-  subscribeRatelimit,
 } from "./lib/utils/ratelimit";
-import { failure } from "@/lib/utils/response"
+import { failure } from "@/lib/utils/response";
 
 export const config = {
-  matcher: ["/api/upload", "/api/request", "/api/subscribe"],
+  matcher: ["/api/upload", "/api/request"],
 };
 
 export default async function middleware(request: NextRequest) {
-  if (!aiUploadRatelimit || !paperRequestRatelimit || !subscribeRatelimit) {
+  if (!aiUploadRatelimit || !paperRequestRatelimit) {
     if (process.env.NODE_ENV === "production") {
       return failure("rate limiting is not configured", 503);
     }
@@ -35,13 +34,5 @@ export default async function middleware(request: NextRequest) {
     }
   }
 
-  if (pathname === "/api/subscribe") {
-    const { success } = await subscribeRatelimit.limit(ip);
-    if (!success) {
-      return failure("Maximum of 3 newsletter subscriptions per hour", 429);
-    }
-  }
-
   return NextResponse.next();
 }
-

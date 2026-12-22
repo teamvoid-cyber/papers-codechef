@@ -1,51 +1,11 @@
-
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
 import { Button } from "./ui/button";
-import { Input } from "@/components/ui/input";
 import { FaGithub } from "react-icons/fa6";
 import { Mail } from "lucide-react";
-import toast from "react-hot-toast";
-import type { ApiResponse } from "@/interface";
-import posthog from "posthog-js";
 
 export default function Footer() {
-  const [email, setEmail] = useState("");
-
-  const handleSubscribe = async () => {
-    if (!email.trim()) {
-      toast.error("Please enter your email.");
-      return;
-    }
-
-    await toast.promise(
-      fetch("/api/subscribe", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
-      }).then(async (res) => {
-        const data = (await res.json()) as ApiResponse<never>;
-
-        if (!res.ok) {
-          throw new Error(data.message ?? "Something went wrong.");
-        }
-
-        return data;
-      }),
-      {
-        loading: "Subscribing...",
-        success: "You've Successfully Subscribed!",
-        error: (err: Error) =>
-          err.message || "Subscription Failed.",
-      },
-    );
-
-    posthog.capture("newsletter_subscribed");
-    setEmail("");
-  };
-
   return (
     <footer className="w-full overflow-hidden bg-gradient-to-b from-[#F3F5FF] to-[#A599CE] px-6 py-10 pt-16 text-white dark:from-[#070114] dark:to-[#1F0234] md:pt-20 lg:pt-36">
       <div className="mx-auto mb-16 flex max-w-7xl flex-col justify-between gap-y-10 text-center lg:flex-row lg:text-left">
@@ -100,7 +60,7 @@ export default function Footer() {
           <Link href="/#faq">FAQs</Link>
         </div>
 
-        {/* Contributions and Newsletter */}
+        {/* Contributions */}
         <div className="flex w-full flex-col items-center gap-2 text-black dark:text-white lg:w-[25%] lg:items-start">
           <h3 className="mb-1 flex items-center gap-2 font-jost text-xl font-semibold">
             <Mail size={20} />
@@ -117,28 +77,6 @@ export default function Footer() {
               Contribute a Paper
             </Button>
           </Link>
-
-          <h3 className="my-3 font-jost text-xl font-semibold">
-            Subscribe For Updates
-          </h3>
-
-          <div className="flex w-full gap-2">
-            <Input
-              id="email"
-              type="email"
-              placeholder="Enter Your Email"
-              className="min-w-0 flex-1"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-
-            <Button
-              onClick={handleSubscribe}
-              className="rounded-md bg-[#562EE7] px-4 text-white hover:bg-[#4531b3]"
-            >
-              Subscribe!
-            </Button>
-          </div>
         </div>
       </div>
 
