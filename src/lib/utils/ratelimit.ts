@@ -13,4 +13,6 @@ export const aiUploadRatelimit = allow(5, "900 s");
 
 export const paperRequestRatelimit = allow(5, "900 s");
 
+export const adminLoginRatelimit = allow(5, "900 s");
+
 

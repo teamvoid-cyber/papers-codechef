@@ -4,6 +4,7 @@ import {
   verifyAdminPassword,
   createAdminSession,
 } from "@/lib/auth/admin";
+import { adminLoginRatelimit } from "@/lib/utils/ratelimit";
 
 export const runtime = "nodejs";
 
@@ -34,31 +35,37 @@ export async function POST(req: Request) {
       );
     }
 
-    const expected = process.env.ADMIN_PASSWORD;
+    // Rate-limit admin login attempts.
+    if (adminLoginRatelimit) {
+      const forwardedFor = req.headers.get("x-forwarded-for");
+      const ip =
+  req.headers.get("x-real-ip") ??
+  forwardedFor?.split(",").pop()?.trim() ??
+  "unknown";
+
+      const { success } = await adminLoginRatelimit.limit(
+        `admin-login:${ip}`
+      );
+
+      if (!success) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "Too many login attempts. Please try again later.",
+          },
+          { status: 429 }
+        );
+      }
+    }
+
     const matches = verifyAdminPassword(password);
 
-    console.info("[ADMIN_LOGIN_DIAGNOSTIC]", {
-      passwordConfigured: Boolean(expected),
-      configuredLength: expected?.length ?? 0,
-      suppliedLength: password.length,
-      passwordsMatch: matches,
-    });
-
     if (!matches) {
-  return NextResponse.json(
-    {
-      success: false,
-      message: "Invalid admin password.",
-      diagnostic: {
-        passwordConfigured: Boolean(expected),
-        configuredLength: expected?.length ?? 0,
-        suppliedLength: password.length,
-        passwordsMatch: matches,
-      },
-    },
-    { status: 401 }
-  );
-}
+      return NextResponse.json(
+        { success: false, message: "Invalid admin password." },
+        { status: 401 }
+      );
+    }
 
     await createAdminSession();
 
