@@ -60,7 +60,7 @@ function useBreakpoint() {
     window.addEventListener("resize", handler);
     return () => window.removeEventListener("resize", handler);
   }, []);
-  
+
   return {isMobile: width !== null && width < 768, isSmall: width !== null && width < 640};
 }
 
@@ -98,10 +98,10 @@ const Controls = memo(function Controls({documentId, toggleFullscreen, isFullscr
     });
     return () => unsub();
   }, [scrollProv]);
-  
+
   const effectiveTotalPages =
     totalPages > 0 ? totalPages : (scrollState?.totalPages ?? 0);
-  
+
 const pageChange = useCallback(
     (e: React.KeyboardEvent<HTMLInputElement>) => {
       if (e.key !== "Enter") return;
@@ -167,7 +167,7 @@ const pageChange = useCallback(
         <span className="text-xs font-medium text-white">of {totalPages ?? 1}</span>
     </div>
   )
-  
+
   const toolSet = (
     <>
       <div className="relative">
@@ -250,7 +250,7 @@ const pageChange = useCallback(
   if (!forceMobile) {
     return (
       <>
-      {!isSmall ? 
+      {!isSmall ?
         <div
           style={{
             position: "absolute",
@@ -275,7 +275,7 @@ const pageChange = useCallback(
           {toolSet}
           {pageInput}
           {!isSmall && <ReportButton />}
-        </div> : 
+        </div> :
         <div
           style={{
             position: "absolute",
@@ -296,7 +296,7 @@ const pageChange = useCallback(
             borderRadius: 8,
             backdropFilter: "blur(6px)",
           }}
-        >       
+        >
           {pageInput}
           <div
             style={{
@@ -308,10 +308,10 @@ const pageChange = useCallback(
           >
             {toolSet}
           </div>
-          
+
         </div>}
       </>
-      
+
     );
   }
 
@@ -331,7 +331,7 @@ const pageChange = useCallback(
         borderRadius: 12,
         backdropFilter: "blur(6px)",
       }}
-    > 
+    >
       {isSmall ? (
         <>
           {pageInput}
@@ -473,19 +473,9 @@ export default function PDFViewer({
   const [isReadingMode, setIsReadingMode] = useState(false);
   const [showReadingCoachmark, setShowReadingCoachmark] = useState(false);
   const viewerRef = useRef<HTMLDivElement>(null);
-  const [urlStatus, setUrlStatus] = useState<"checking" | "ok" | "error">("checking");
 
-  useEffect(() => {
-    let isMounted = true;
-    fetch(url, { method: "HEAD" })
-      .then(res => {
-        if (isMounted) setUrlStatus(res.ok ? "ok" : "error");
-      })
-      .catch(() => {
-        if (isMounted) setUrlStatus("error");
-      });
-    return () => { isMounted = false; };
-  }, [url]);
+
+
 
   const effectiveBackgroundColor =
     backgroundColor ?? (resolvedTheme === "light" ? "#F3F5FF" : "#070114");
@@ -566,24 +556,29 @@ export default function PDFViewer({
   }, [isReadingMode]);
 
   useEffect(() => {
-    const handleKeydown = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
-      if (target && ["INPUT", "TEXTAREA"].includes(target.tagName)) return;
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
-      
-      if (e.key === "r" || e.key === "R") {
-        toggleReadingMode();
-      } else if (e.key === 'f' || e.key === 'F') {
-        toggleFullscreen();
-      } else if (e.key === "Escape" && isReadingMode) {
-        setIsReadingMode(false);
-        onReadingModeChange?.(false);
-      }
-    };
-    window.addEventListener("keydown", handleKeydown);
-    return () => window.removeEventListener("keydown", handleKeydown);
-  }, [isReadingMode, toggleReadingMode, onReadingModeChange]);
+  const handleKeydown = (e: KeyboardEvent) => {
+    const target = e.target as HTMLElement | null;
+    if (target && ["INPUT", "TEXTAREA"].includes(target.tagName)) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
 
+    if (e.key === "r" || e.key === "R") {
+      toggleReadingMode();
+    } else if (e.key === "f" || e.key === "F") {
+      toggleFullscreen();
+    } else if (e.key === "Escape" && isReadingMode) {
+      setIsReadingMode(false);
+      onReadingModeChange?.(false);
+    }
+  };
+
+  window.addEventListener("keydown", handleKeydown);
+  return () => window.removeEventListener("keydown", handleKeydown);
+}, [
+  isReadingMode,
+  toggleReadingMode,
+  toggleFullscreen,
+  onReadingModeChange,
+]);
   const plugins = useMemo(() => [
     createPluginRegistration(DocumentManagerPluginPackage, {
       initialDocuments: [{ url }],
@@ -599,19 +594,8 @@ export default function PDFViewer({
     }),
   ], [url, name]);
 
-  if (urlStatus === "error") {
-    return (
-      <div className="flex h-dvh w-full flex-col items-center justify-center gap-2" style={{ backgroundColor: effectiveBackgroundColor, color: loaderTextColor }}>
-        <BookOpenText size={48} className="opacity-50 mb-2" />
-        <span className="text-lg font-medium">Paper Not Found</span>
-        <span className="text-sm opacity-70 text-center max-w-[250px]">
-          This paper has been deleted or is missing from the server.
-        </span>
-      </div>
-    );
-  }
 
-  if (isLoading || !engine || urlStatus === "checking") {
+  if (isLoading || !engine) {
   return (
 <Loader
   backgroundColor={effectiveBackgroundColor}
@@ -679,7 +663,7 @@ export default function PDFViewer({
           activeDocumentId && (
             <>
               <WheelZoom documentId={activeDocumentId} viewerRef={viewerRef} />
-              {!hideControls && (isMobile && !isFullscreen) && 
+              {!hideControls && (isMobile && !isFullscreen) &&
               <Controls
                 documentId={activeDocumentId}
                 toggleFullscreen={toggleFullscreen}
@@ -744,7 +728,7 @@ export default function PDFViewer({
                   </>
                 )}
               </DocumentContent>
-                  
+
               {!hideControls && (!isMobile || isFullscreen) && (
                 <Controls
                   documentId={activeDocumentId}

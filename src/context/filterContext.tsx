@@ -18,7 +18,7 @@ import { type IPaper, type Filters } from "@/interface";
 import posthog from "posthog-js";
 import JSZip from "jszip";
 import { toast } from "react-hot-toast";
-import { getSecureUrl, generateFileName } from "@/lib/utils/download";
+import { generateFileName } from "@/lib/utils/download";
 
 interface FilterState {
   selectedExams: string[];
@@ -181,7 +181,7 @@ export const FilterProvider: React.FC<FilterProviderProps> = ({
       await Promise.all(
         uniquePapers.map(async (paper) => {
           try {
-            const response = await fetch(getSecureUrl(paper.file_url));
+            const response = await fetch(`/api/paper-file/${paper._id}`);
             if (!response.ok) {
               throw new Error(`HTTP ${response.status}`);
             }

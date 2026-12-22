@@ -1,15 +1,29 @@
+
 import { PaperAdmin } from "@/db/papers";
+import type {
+  DSUCampus,
+  DSUSemester,
+  DSUSchool,
+  IAdminPaper,
+} from "@/interface";
 import { createPDFfromImages, compressPDF } from "@/lib/storage/pdf";
-import { uploadPDF } from "@/lib/storage/gcp";
+import { uploadPDF } from "@/lib/storage/b2";
 import { connectToDatabase } from "@/lib/database/mongoose";
 
-const MAX_COMPRESSED_PDF_SIZE = 5 * 1024 * 1024; // 5MB compressed
-const COMPRESS_THRESHOLD = 5 * 1024 * 1024; // 5MB
+const MAX_COMPRESSED_PDF_SIZE = 5 * 1024 * 1024;
+const COMPRESS_THRESHOLD = 5 * 1024 * 1024;
 
 type UploadPaperInput = {
   files: File[];
   isPdf: boolean;
-  campus: string | null;
+  campus: DSUCampus;
+  subject: string;
+  exam: NonNullable<IAdminPaper["exam"]>;
+  semester: DSUSemester;
+  school: DSUSchool;
+  slot: string;
+  year: string;
+  answer_key_included: boolean;
 };
 
 type UploadPaperResult =
@@ -20,9 +34,16 @@ export async function uploadPaper({
   files,
   isPdf,
   campus,
+  subject,
+  exam,
+  semester,
+  school,
+  slot,
+  year,
+  answer_key_included,
 }: UploadPaperInput): Promise<UploadPaperResult> {
   await connectToDatabase();
-  
+
   let pdfBytes: Uint8Array;
 
   if (isPdf) {
@@ -40,6 +61,7 @@ export async function uploadPaper({
 
     const rawPdfBytes = new Uint8Array(await files[0].arrayBuffer());
     pdfBytes = await compressPDF(rawPdfBytes);
+
     if (pdfBytes.length > MAX_COMPRESSED_PDF_SIZE) {
       return {
         success: false,
@@ -49,6 +71,7 @@ export async function uploadPaper({
     }
   } else {
     pdfBytes = await createPDFfromImages(files);
+
     if (pdfBytes.length > MAX_COMPRESSED_PDF_SIZE) {
       return {
         success: false,
@@ -65,13 +88,16 @@ export async function uploadPaper({
     file_url,
     thumbnail_url: null,
     campus,
-    subject: null,
-    slot: null,
-    year: null,
-    exam: null,
-    semester: null,
+    subject,
+    exam,
+    semester,
+    school,
+    slot,
+    year,
+    answer_key_included,
     ambiguous_tags: [],
   });
+
   await paper.save();
 
   return { success: true, file_url };

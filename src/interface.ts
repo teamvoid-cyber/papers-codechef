@@ -1,6 +1,29 @@
 import { type mongo } from "mongoose";
+export type DSUCampus =
+  | "Main Campus (Harohalli)"
+  | "City Innovation Campus (Kudlu Gate)";
 
-export interface IUpcomingSlot {
+export type DSUSemester =
+  | "Semester 1"
+  | "Semester 2"
+  | "Semester 3"
+  | "Semester 4"
+  | "Semester 5"
+  | "Semester 6"
+  | "Semester 7"
+  | "Semester 8";
+
+export type DSUSchool =
+  | "School of Engineering"
+  | "School of Computer Applications"
+  | "School of Commerce & Management"
+  | "School of Basic & Applied Sciences"
+  | "School of Health Sciences"
+  | "School of Arts, Design and Humanities"
+  | "School of Design and Digital Transmedia"
+  | "School of Law";
+
+    export interface IUpcomingSlot {
   slot: string;
   lastSyncedDate?: string;
   syncMode?: "CAT" | "FAT";
@@ -22,37 +45,22 @@ export interface PaperResponse {
 
 export interface IAdminPaper {
   file_url: string;
-  thumbnail_url: string;
+  thumbnail_url: string | null;
   subject: string | null;
   slot: string | null;
   year: string | null;
-  exam: "CAT-1" | "CAT-2" | "FAT" | "Model" | null;
+  exam: | "Internal Assessment 1"
+  | "Internal Assessment 2"
+  | "Semester End Examination"
+  | "Model Examination"
+  | "Supplementary Examination"
+  | null;
   semester:
-    | "Fall Semester"
-    | "Winter Semester"
-    | "Summer Semester"
-    | "Weekend Semester"
-    | null;
+    DSUSemester | null;
   campus:
-    | "Vellore"
-    | "Chennai"
-    | "Andhra Pradesh"
-    | "Bhopal"
-    | "Bangalore"
-    | "Mauritius"
-    | null;
+    DSUCampus | null;
   school?:
-    | "SCOPE"
-    | "SITE"
-    | "SENSE"
-    | "SMEC"
-    | "SCE"
-    | "SELECT"
-    | "SAS"
-    | "SSL"
-    | "VITBS"
-    | "SBST"
-    | null;
+    DSUSchool | null;
   answer_key_included?: boolean | null;
   is_selected?: boolean;
   ambiguous_tags: string[];
@@ -92,32 +100,19 @@ export interface IUpcomingPaper extends mongo.Document {
 
 export interface IPaper {
   _id: string;
-  exam: "CAT-1" | "CAT-2" | "FAT" | "Model CAT-1" | "Model CAT-2" | "Model FAT";
+  exam:  | "Internal Assessment 1"
+  | "Internal Assessment 2"
+  | "Semester End Examination"
+  | "Model Examination"
+  | "Supplementary Examination";
   file_url: string;
-  thumbnail_url: string;
+  thumbnail_url: string | null;
   semester:
-    | "Fall Semester"
-    | "Winter Semester"
-    | "Summer Semester"
-    | "Weekend Semester";
+    DSUSemester;
   campus:
-    | "Vellore"
-    | "Chennai"
-    | "Andhra Pradesh"
-    | "Bhopal"
-    | "Bangalore"
-    | "Mauritius";
+    DSUCampus;
   school?:
-    | "SCOPE"
-    | "SITE"
-    | "SENSE"
-    | "SMEC"
-    | "SCE"
-    | "SELECT"
-    | "SAS"
-    | "SSL"
-    | "VITBS"
-    | "SBST";
+    DSUSchool;
   slot: string;
   subject: string;
   year: string;

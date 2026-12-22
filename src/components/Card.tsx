@@ -3,13 +3,12 @@
 import React from "react";
 import { type IPaper } from "@/interface";
 import Image from "next/image";
-import { X, Eye, Download, Check, Loader2 } from "lucide-react";
+import { X, Eye, Download, Check, Loader2,FileText } from "lucide-react";
 import {
   extractBracketContent,
   extractWithoutBracketContent,
 } from "@/lib/utils/string";
 import {
-  getSecureUrl,
   generateFileName,
   downloadFile,
 } from "@/lib/utils/download";
@@ -57,7 +56,8 @@ const Card = ({ paper, onSelect, isSelected, isShow=true }: CardProps) => {
     downloadInProgress.current = true;
     setIsDownloading(true);
     try {
-      await downloadFile(getSecureUrl(paper.file_url), generateFileName(paper));
+      await downloadFile(`/api/paper-file/${paper._id}`,
+  generateFileName(paper),);
     } finally {
       downloadInProgress.current = false;
       setIsDownloading(false);
@@ -85,13 +85,19 @@ const Card = ({ paper, onSelect, isSelected, isShow=true }: CardProps) => {
           isSelected && "-translate-y-0.5 bg-[#EFEAFF] shadow-md ring-2 ring-[#7480FF]"
         )}
       >
-          <Image
-            src={paper.thumbnail_url}
-            alt={paper.subject}
-            width={320}
-            height={180}
-            className="w-full object-cover p-4 pb-3 md:h-[250px]"
-          />
+          {paper.thumbnail_url ? (
+  <Image
+    src={paper.thumbnail_url}
+    alt={paper.subject}
+    width={320}
+    height={180}
+    className="w-full object-cover p-4 pb-3 md:h-[250px]"
+  />
+) : (
+  <div className="flex h-[180px] w-full items-center justify-center p-4 text-gray-400">
+    <FileText size={48} />
+  </div>
+)}
           <div className="justify-center">
             <div className="flex flex-row items-center justify-between px-4 pb-2">
               <div className="text-md font-play font-medium">
@@ -139,7 +145,7 @@ const Card = ({ paper, onSelect, isSelected, isShow=true }: CardProps) => {
             {isDownloading ? <Loader2 size={20} className="animate-spin" /> : <Download size={20} />}
           </button>
         </div>
-         
+
         <div className="flex items-center justify-between gap-2 px-4 pb-4 font-play">
           {isShow && <div className="flex items-center gap-2">
             <input
@@ -184,7 +190,7 @@ const Card = ({ paper, onSelect, isSelected, isShow=true }: CardProps) => {
                 <X size={18} />
               </button>
                 <PDFViewer
-                  url={getSecureUrl(paper.file_url)}
+                  url={`/api/paper-file/${paper._id}`}
                   name={generateFileName(paper).replace(/\.[^.]+$/, "")}
                   className="h-full overflow-hidden"
                   height="100%"

@@ -1,10 +1,10 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Image, { type StaticImageData } from "next/image";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import ccLogo from "../assets/codechef_logo.svg";
+
 import ModeToggle from "@/components/toggle-theme";
 import {
   ArrowDownLeftIcon,
@@ -59,15 +59,7 @@ function Navbar() {
     }
   }, []);
 
-  const handleDismissTopBanner = (e?: React.MouseEvent) => {
-    e?.stopPropagation();
-    setIsTopBannerDismissed(true);
-    try {
-      const storageKey = "announcement:global-top-banner:dismissed";
-      window.localStorage.setItem(storageKey, "true");
-      window.localStorage.setItem(`${storageKey}:time`, Date.now().toString());
-    } catch {}
-  };
+
 
   const [currentEvent, setCurrentEvent] = useState<EventData | null>(null);
 
@@ -100,42 +92,39 @@ function Navbar() {
 
   return (
     <div className="sticky top-0 z-[50] w-full bg-[#B2B8FF] dark:bg-[#130E1F]">
-      {currentEvent && !isTopBannerDismissed && (
-        <Announcement
-          id={`top-banner-${currentEvent.id}`}
-          variant="banner"
-          title="Registrations are Live at Gravitas!"
-          message={currentEvent.tagline}
-          badge={currentEvent.badge}
-          logoType={currentEvent.logoType}
-          imageUrl={currentEvent.imageUrl}
-          accent={currentEvent.accent}
-          ctaLabel="Register Now"
-          href={currentEvent.registrationUrl}
-          secondaryCtaLabel="Event Details"
-          secondaryHref={currentEvent.landingPageUrl}
-          dismissible={true}
-          onDismiss={handleDismissTopBanner}
-        />
-      )}
+    {currentEvent && !isTopBannerDismissed && (
+  <Announcement
+    id={currentEvent.id}
+    title={currentEvent.title}
+    message={currentEvent.description}
+    badge={currentEvent.badge}
+    accent={currentEvent.accent}
+    logoType={currentEvent.logoType}
+    imageUrl={currentEvent.imageUrl}
+    href={currentEvent.landingPageUrl}
+    ctaLabel="Learn More"
+    dismissible
+    sponsored={false}
+  />
+)}
 
-      <div className="flex items-center justify-between bg-inherit px-4 py-4 md:px-8 md:py-5">
-        {}
-        <div className="relative flex items-center gap-4">
-          <Link href="https://www.codechefvit.com/" target="_blank">
-            <Image
-              src={ccLogo as StaticImageData}
-              alt="codechef-logo"
-              height={60}
-              width={60}
-            />
-          </Link>
+    <div className="flex items-center justify-between bg-inherit px-4 py-4 md:px-8 md:py-5">
 
-          <Link
-            href="/"
-            className="bg-gradient-to-r from-[#562EE7] to-[rgba(116,128,255,0.8)] bg-clip-text font-jost text-4xl font-bold tracking-wide text-transparent dark:from-[#562EE7] dark:to-[#FFC6E8] md:text-6xl"
-          >
-            Papers
+      {/* DSU Branding */}
+      <div className="relative flex items-center gap-4">
+        <Link
+          href="/"
+          className="flex items-center justify-center rounded-xl bg-gradient-to-br from-purple-600 to-indigo-600 px-3 py-2 text-xl font-black tracking-tight text-white shadow-md transition hover:scale-105"
+        >
+          DSU
+        </Link>
+
+        <Link
+          href="/"
+          className="bg-gradient-to-r from-purple-600 to-indigo-500 bg-clip-text font-jost text-3xl font-bold tracking-wide text-transparent md:text-5xl"
+        >
+          Papers
+
           </Link>
 
           {pathname === "/catalogue" ? (

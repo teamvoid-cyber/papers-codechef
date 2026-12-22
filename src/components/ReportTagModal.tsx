@@ -163,7 +163,7 @@ const ReportTagModal = ({
     const parts = y.split("-");
     const start = Number(parts[0]);
     const end = Number(parts[1]);
-    
+
     if (isNaN(start) || isNaN(end)) {
       toast.error("Invalid year format.");
       return;
@@ -226,7 +226,7 @@ if (reportedFields.length === 0 && comment.trim().length === 0) {
       success: "Reported successfully. Thank you, We will work on that",
       error: (err: unknown)=>{
           if (axios.isAxiosError<ReportResponse>(err)) {
-            return ( 
+            return (
               err.response?.data?.message ??
               err.message ??
               "Failed to submit report."
@@ -325,7 +325,11 @@ if (reportedFields.length === 0 && comment.trim().length === 0) {
                     label="Exam"
                     value={categoryValues.exam ?? ""}
                     onChange={(v) => setCategoryValues((s) => ({ ...s, exam: v }))}
-                    options={["CAT-1", "CAT-2", "FAT"]}
+                    options={["Internal Assessment 1",
+  "Internal Assessment 2",
+  "Semester End Examination",
+  "Model Examination",
+  "Supplementary Examination",]}
                     placeholder="Select exam"
                   />
                 );

@@ -2,7 +2,7 @@ import type { PaperResponse, ApiResponse } from "@/interface";
 import axios, { type AxiosResponse } from "axios";
 
 export const fetchPaperID = async (id: string): Promise<PaperResponse> => {
-  const serverUrl = process.env.SERVER_URL ?? "https://papers.codechefvit.com";
+  const serverUrl = process.env.SERVER_URL ?? "http://localhost:3000";
 
   try {
     const response: AxiosResponse<ApiResponse<PaperResponse>> = await axios.get(

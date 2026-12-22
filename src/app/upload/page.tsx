@@ -34,7 +34,14 @@ interface uploadResponse {
   file_url: string;
 }
 export default function Page() {
-  const campus = "Vellore";
+  const [campus, setCampus] = useState("");
+  const [subject, setSubject] = useState("");
+  const [exam, setExam] = useState("");
+  const [semester, setSemester] = useState("");
+  const [school, setSchool] = useState("");
+  const [slot, setSlot] = useState("");
+  const [year, setYear] = useState("");
+  const [answerKey, setAnswerKey] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
   const [previews, setPreviews] = useState<
     { id: string; file: File; preview: string }[]
@@ -261,7 +268,18 @@ export default function Page() {
     setPreviews([]);
   }, [previews]);
 
-  const handleUpload = async () => {
+  const handleUpload =  async () => {
+  if (!campus || !subject.trim() || !exam || !semester || !school || !slot.trim() || !year) {
+    toast.error("Please fill in all the required paper details.");
+    return;
+  }
+
+  const currentYear = Number(year);
+
+  if (!Number.isInteger(currentYear) || currentYear < 2000 || currentYear > 2100) {
+    toast.error("Please enter a valid year.");
+    return;
+  }
     const isPdf = files.length === 1 && files[0]?.type === "application/pdf";
     const formData = new FormData();
 
@@ -269,7 +287,15 @@ export default function Page() {
       formData.append("files", file);
     });
     formData.append("campus", campus);
+    formData.append("subject", subject);
+    formData.append("exam", exam);
+    formData.append("semester", semester);
+    formData.append("school", school);
+    formData.append("slot", slot);
+    formData.append("year", year);
+    formData.append("answer_key_included", String(answerKey));
     formData.append("isPdf", String(isPdf));
+    console.log("Selected campus:", formData.get("campus"));
 
     setIsUploading(true);
 
@@ -306,11 +332,162 @@ export default function Page() {
   };
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-8">
-      <div className="flex h-[calc(100vh-90px)] flex-col justify-center px-6 font-play">
+    <main className="mx-auto min-h-screen max-w-3xl overflow-y-auto px-4 py-8">
+      <div className="flex min-h-[calc(100vh-90px)] flex-col justify-start px-6 py-8 font-play">
         <div
-          className={`2xl:my-15 flex ${previews.length === 0 ? "items-center" : ""} flex-col`}
+          className={`2xl:my-15 flex ${
+            previews.length === 0 ? "items-center" : ""
+          } flex-col`}
         >
+        <div
+          className="mb-6 w-full max-w-md">
+  <label
+    htmlFor="campus"
+    className="mb-2 block text-sm font-semibold text-gray-700 dark:text-gray-200"
+  >
+    Select your DSU campus
+    <span className="ml-1 text-red-500">*</span>
+  </label>
+
+  <select
+    id="campus"
+    value={campus}
+    onChange={(e) => {
+  setCampus(e.target.value);
+  console.log("Selected campus:", e.target.value);
+}}
+    className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-800 outline-none transition focus:border-purple-500 focus:ring-2 focus:ring-purple-200 dark:border-gray-700 dark:bg-[#1C1530] dark:text-white"
+    required
+  >
+    <option value="">Choose your campus</option>
+    <option value="Main Campus (Harohalli)">
+      Main Campus (Harohalli)
+    </option>
+    <option value="City Innovation Campus (Kudlu Gate)">
+      City Innovation Campus (Kudlu Gate)
+    </option>
+  </select>
+</div>
+
+<div className="mb-6 grid w-full max-w-md gap-4">
+
+  <div>
+    <label className="mb-2 block text-sm font-semibold text-gray-700 dark:text-gray-200">
+      Subject *
+    </label>
+    <input
+      type="text"
+      value={subject}
+      onChange={(e) => setSubject(e.target.value)}
+      placeholder="e.g. Data Structures"
+      className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-800 dark:border-gray-700 dark:bg-[#1C1530] dark:text-white"
+      required
+    />
+  </div>
+
+  <div>
+    <label className="mb-2 block text-sm font-semibold text-gray-700 dark:text-gray-200">
+      Exam *
+    </label>
+    <select
+      value={exam}
+      onChange={(e) => setExam(e.target.value)}
+      className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-800 dark:border-gray-700 dark:bg-[#1C1530] dark:text-white"
+      required
+    >
+      <option value="">Select exam</option>
+      <option value="Internal Assessment 1">Internal Assessment 1</option>
+      <option value="Internal Assessment 2">Internal Assessment 2</option>
+      <option value="Semester End Examination">Semester End Examination</option>
+      <option value="Model Examination">Model Examination</option>
+      <option value="Supplementary Examination">Supplementary Examination</option>
+    </select>
+  </div>
+
+  <div>
+    <label className="mb-2 block text-sm font-semibold text-gray-700 dark:text-gray-200">
+      Semester *
+    </label>
+    <select
+      value={semester}
+      onChange={(e) => setSemester(e.target.value)}
+      className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-800 dark:border-gray-700 dark:bg-[#1C1530] dark:text-white"
+      required
+    >
+      <option value="">Select semester</option>
+      {Array.from({ length: 8 }, (_, i) => (
+        <option key={i + 1} value={`Semester ${i + 1}`}>
+          Semester {i + 1}
+        </option>
+      ))}
+    </select>
+  </div>
+
+  <div>
+    <label className="mb-2 block text-sm font-semibold text-gray-700 dark:text-gray-200">
+      School *
+    </label>
+    <select
+      value={school}
+      onChange={(e) => setSchool(e.target.value)}
+      className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-800 dark:border-gray-700 dark:bg-[#1C1530] dark:text-white"
+      required
+    >
+      <option value="">Select school</option>
+      <option value="School of Engineering">School of Engineering</option>
+      <option value="School of Computer Applications">School of Computer Applications</option>
+      <option value="School of Commerce & Management">School of Commerce & Management</option>
+      <option value="School of Basic & Applied Sciences">School of Basic & Applied Sciences</option>
+      <option value="School of Health Sciences">School of Health Sciences</option>
+      <option value="School of Arts, Design and Humanities">School of Arts, Design and Humanities</option>
+      <option value="School of Design and Digital Transmedia">School of Design and Digital Transmedia</option>
+      <option value="School of Law">School of Law</option>
+    </select>
+  </div>
+
+  <div>
+    <label className="mb-2 block text-sm font-semibold text-gray-700 dark:text-gray-200">
+      Slot *
+    </label>
+    <input
+      type="text"
+      value={slot}
+      onChange={(e) => setSlot(e.target.value)}
+      placeholder="e.g. A1"
+      className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-800 dark:border-gray-700 dark:bg-[#1C1530] dark:text-white"
+      required
+    />
+  </div>
+
+  <div>
+    <label className="mb-2 block text-sm font-semibold text-gray-700 dark:text-gray-200">
+      Year *
+    </label>
+    <input
+      type="number"
+      value={year}
+      onChange={(e) => setYear(e.target.value)}
+      placeholder="e.g. 2026"
+      min="2000"
+      max="2100"
+      className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-800 dark:border-gray-700 dark:bg-[#1C1530] dark:text-white"
+      required
+    />
+  </div>
+
+  <label className="flex items-center gap-3 text-sm text-gray-700 dark:text-gray-200">
+    <input
+      type="checkbox"
+      checked={answerKey}
+      onChange={(e) => setAnswerKey(e.target.checked)}
+      className="h-4 w-4 accent-purple-600"
+    />
+    This paper includes an answer key
+  </label>
+
+</div>
+
+
           {previews.length === 0 && (
             <fieldset className="mb-4 w-full max-w-md rounded-lg border-2 border-gray-300 p-4 pr-8">
               <div className="flex w-full flex-col 2xl:gap-y-4">
@@ -450,7 +627,7 @@ export default function Page() {
                   >
                     <input {...getInputProps()} />
                     <div className="flex w-max gap-4">
-                      <div className="scrollbar-hide flex w-[80vw] max-w-4xl flex-col justify-between overflow-x-auto overflow-y-hidden rounded-[40px] border-[6px] border-[#A78BFA] bg-indigo-900/10 p-4 dark:border-indigo-900 sm:p-6 md:w-max md:p-8">   
+                      <div className="scrollbar-hide flex w-[80vw] max-w-4xl flex-col justify-between overflow-x-auto overflow-y-hidden rounded-[40px] border-[6px] border-[#A78BFA] bg-indigo-900/10 p-4 dark:border-indigo-900 sm:p-6 md:w-max md:p-8">
                         <DndContext
                           sensors={sensors}
                           collisionDetection={closestCenter}
@@ -533,8 +710,18 @@ export default function Page() {
 
           <Button
             onClick={handleUpload}
-            disabled={isUploading || files.length === 0}
-            className="mt-8 rounded-[40px] bg-[#A78BFA] px-8 py-3 text-xl text-white hover:bg-[#8B5CF6] dark:bg-violet-950 dark:hover:bg-violet-800"
+            disabled={
+  isUploading ||
+  files.length === 0 ||
+  !campus ||
+  !subject.trim() ||
+  !exam ||
+  !semester ||
+  !school ||
+  !slot.trim() ||
+  !year
+}
+            className="mt-8 mb-12 w-full max-w-md self-center rounded-[40px] bg-[#A78BFA] px-8 py-4 text-xl text-white shadow-lg hover:bg-[#8B5CF6] dark:bg-violet-950 dark:hover:bg-violet-800"
           >
             {isUploading ? "Uploading..." : "Upload"}
           </Button>

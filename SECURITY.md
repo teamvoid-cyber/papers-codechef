@@ -1,60 +1,75 @@
 # Security Policy
 
-Papers is an open-source project maintained by student developers at CodeChef-VIT to help students prepare for their CATs, FATs.
+DSU Papers is an academic question paper repository designed to help students access and contribute examination resources.
 
-Keeping the platform secure, reliable, and online for students is important to us. If you discover a security vulnerability, we appreciate your help in disclosing it responsibly.
-
----
-
-## Supported Branches
-
-We actively maintain and accept security patches for the following branches:
-
-| Branch | Description | Supported |
-| --- | --- | --- |
-| `prod` | Production branch (Live site) | Yes |
-| `staging` | Development branch (Active development and testing) | Yes |
-| Other branches | Feature branches / forks | No |
+Maintaining the security, reliability, and integrity of the platform is important. We appreciate responsible security research and encourage anyone who discovers a potential vulnerability to report it privately.
 
 ---
 
-## Ground Rules for Researchers
+## Supported Versions
 
-We welcome students reviewing the codebase and reporting security issues. Please follow these guidelines:
+Security fixes should be applied to the currently maintained version of DSU Papers.
 
-- **Do not disrupt the live service**: Avoid denial-of-service attempts or automated vulnerability scanning tools that could exhaust API quotas or disrupt student access during exam periods.
-- **Do not tamper with production data**: Do not modify, delete, or corrupt papers, database records, or GCS files on the live site while testing a vulnerability. Demonstrate the issue on a local setup instead.
-- **Test in development**: Test against a local setup (`pnpm dev`) or against test fixtures whenever possible.
-- **Coordinate disclosure**: Give our team reasonable time to review and deploy a fix before publicly sharing details of the vulnerability.
+| Version | Supported |
+|---|---|
+| Current maintained version | Yes |
+| Older or unsupported versions | No |
+
+---
+
+## Ground Rules for Security Researchers
+
+We welcome responsible security research. Please follow these guidelines:
+
+- **Do not disrupt the service:** Avoid denial-of-service attempts, destructive testing, or automated scans that could affect platform availability.
+- **Do not tamper with production data:** Never modify, delete, or corrupt papers, database records, or stored files.
+- **Protect user information:** Do not access, download, disclose, or misuse other users' private information.
+- **Test responsibly:** Prefer a local development environment or authorized test environment.
+- **Coordinate disclosure:** Allow the project maintainers reasonable time to investigate and address reported vulnerabilities before making them public.
 
 ---
 
 ## Reporting a Vulnerability
 
-Please do not open public GitHub issues for security vulnerabilities.
+**Please do not disclose security vulnerabilities through public GitHub issues or discussions.**
 
-To report an issue privately:
+If the repository has GitHub Private Vulnerability Reporting enabled, you can submit a report through its Security tab.
 
-1. **GitHub Security Advisory (Recommended)**:  
-   Navigate to the [Security Advisories](https://github.com/CodeChefVIT/papers-codechef/security/advisories) tab and click **Report a vulnerability**.
-2. **Email**:  
-   Send an email to our core technical team at **codechefvit@gmail.com** with the subject line `[Security] Vulnerability Report - Papers`.
+Otherwise, contact the repository owner or maintainers privately through an appropriate, verified contact channel.
 
-### What to include in your report:
-- A clear description of the issue.
-- Step-by-step reproduction instructions, a proof-of-concept, or a sample payload.
-- Potential impact and affected endpoints or components.
+Do not send sensitive information, credentials, or private user data through public channels.
+
+### What to Include
+
+Please provide:
+
+- A clear description of the vulnerability.
+- The affected component, endpoint, or functionality.
+- Steps to reproduce the issue.
+- A proof of concept, where applicable.
+- The potential impact and severity.
+- Any suggested mitigation, if available.
 
 ---
 
-## Response Timeline
+## Response and Remediation
 
-We are full-time students balancing academics, but we treat security reports as a priority:
-- **Initial acknowledgment**: Typically within 24 to 48 hours.
-- **Triage and remediation**: Once verified, we will work on deploying a patch to `staging` and merging it into `prod`.
+Security reports will be reviewed by the project maintainers.
+
+The time required for acknowledgment, investigation, and remediation may vary depending on the severity and complexity of the issue.
+
+Verified vulnerabilities will be addressed with appropriate fixes and updates.
 
 ---
 
 ## Attribution
 
-If you responsibly disclose a valid security issue, we will gladly credit you in the official GitHub Security Advisory and release notes.
+We appreciate responsible security researchers who help improve DSU Papers.
+
+With the researcher's permission, we may acknowledge valid security disclosures in project updates or release notes.
+
+---
+
+## Original Project Acknowledgement
+
+DSU Papers builds upon an original open-source project developed by CodeChef-VIT. The original project's applicable licensing and attribution notices are retained.

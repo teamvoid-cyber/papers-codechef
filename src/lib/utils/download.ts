@@ -3,8 +3,7 @@ import { courseCodeOrName } from "./string";
 import axios from "axios";
 import toast from "react-hot-toast";
 
-export const getSecureUrl = (url: string): string =>
-  url.startsWith("http://") ? url.replace("http://", "https://") : url;
+
 
 export const generateFileName = (paper: IPaper): string => {
   const extension = paper.file_url.split(".").pop();

@@ -21,7 +21,7 @@ export async function getPapersBySubject(subject: string) {
 		throw new Error("Subject query parameter is required");
 	}
 	await connectToDatabase();
-	
+
 	const escapedSubject = escapeRegExp(subject);
 	const papers: IPaper[] = await Paper.find({
 		subject: { $regex: new RegExp(`${escapedSubject}`, "i") },
@@ -78,4 +78,11 @@ export async function getPapersBySubjects(subjects: StoredSubjects) {
   });
 
 	return transformPapersToSubjectSlots(usersPapers);
+}
+export async function getAllPublishedPapers() {
+  await connectToDatabase();
+
+  return Paper.find({})
+    .sort({ _id: -1 })
+    .lean();
 }

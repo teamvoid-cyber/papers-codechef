@@ -373,10 +373,10 @@ export default function Announcement({
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <span className={cn("text-[11px] font-extrabold uppercase tracking-wider", styles.tagText)}>
-              CodeChef-VIT Event
+              DSU Papers Announcement
             </span>
             <span className="text-[10px] font-semibold text-gray-500 dark:text-gray-400">
-              Gravitas &apos;26
+              DSU Papers
             </span>
           </div>
 

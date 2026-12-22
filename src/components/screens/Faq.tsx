@@ -1,80 +1,69 @@
+
 "use client";
 
-import React from "react";
-import Link from 'next/link';
+import React, { useState } from "react";
+import Link from "next/link";
 import RequestModal from "../ui/RequestModal";
-import { useState } from "react";
 
 function Faq() {
-const faqs = [
+  const faqs = [
     {
       question: "How do you source exam papers for the website?",
       answer:
-        "We continuously update our database with the latest exam papers to ensure comprehensive coverage. Additionally, users can contribute by uploading papers directly to our platform, helping us grow our collection.",
+        "DSU Papers builds its collection through student contributions. Students can submit previous-year question papers to help other students prepare for their examinations.",
     },
     {
       question: "Is logging in required to download exam papers?",
       answer:
-        "No login is needed! You can freely browse and download exam papers without creating an account.",
+        "No login is needed! You can freely browse and download available exam papers without creating an account.",
     },
     {
       question: 'What is meant by "flexible search" for exam papers?',
       answer:
-        "Our flexible search feature allows you to filter exam papers using multiple criteria, such as exam type, slot, year, subject, and more, making it easy to find exactly what you need.",
+        "Our search feature helps you find papers using available details such as exam type, slot, year, subject, and other relevant filters.",
     },
     {
       question: "How can I upload an exam paper to the website?",
-      answer:
+      answer: (
         <>
-      Click the {" "}
-      <Link
-        href="https://papers.codechefvit.com/upload"
-        rel="noopener noreferrer"
-        className="text-[#562EE7] dark:text-[#A47DE5] underline"
-      >
-        Upload
-      </Link>
-      {" "}button at the top-right corner to submit your exam papers.
-    </>
+          Click the{" "}
+          <Link
+            href="/upload"
+            className="text-[#562EE7] underline dark:text-[#A47DE5]"
+          >
+            Upload
+          </Link>{" "}
+          button at the top-right corner to submit your exam papers. Your
+          submission will be reviewed before publication.
+        </>
+      ),
     },
     {
       question: "Do you provide papers for soft skills?",
-      answer: "We currently offer question banks for selected soft skill subjects.",
+      answer:
+        "We aim to make academic resources available across different subjects. Availability depends on the papers contributed and approved for publication.",
     },
     {
       question: "How do I reach out for support or assistance?",
       answer:
-       <>
-      For any queries or issues, you can mail us at{" "}
-      <Link
-        href="mailto:codechefvit@gmail.com"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="text-[#562EE7] dark:text-[#A47DE5] underline"
-      >
-        codechefvit@gmail.com
-      </Link>
-      .
-    </>,
+        "We haven't configured a public support email yet. For missing exam papers, you can use the Request Paper option on the website.",
     },
     {
       question:
-        "What should I do if I can’t find a specific exam paper on the website?",
-      answer:
+        "What should I do if I can't find a specific exam paper on the website?",
+      answer: (
         <>
-      If the paper you&apos;re looking for isn’t available, you can{" "}
-      <span>
-        <RequestModal section="faq"/>
-      </span>
-    </>,
+          If the paper you&apos;re looking for isn&apos;t available, you can{" "}
+          <RequestModal section="faq" /> to submit a request.
+        </>
+      ),
     },
     {
       question: "Are uploaded papers immediately visible on the website?",
       answer:
-        "Once uploaded, our AI system identifies and categorizes the paper by subject, slot, and other relevant tags. The paper then undergoes a quick manual review to ensure quality before it becomes visible on the site.",
+        "No. Every submitted paper first goes through a manual review by the DSU Papers administrator. Once approved and published, it becomes available on the website.",
     },
   ];
-
 
   const [faqActive, setFaqActive] = useState<number | null>(null);
 
@@ -90,6 +79,7 @@ const faqs = [
       >
         Frequently Asked Questions
       </div>
+
       <div className="mx-auto mb-5 w-full max-w-5xl space-y-4 px-4 font-play sm:space-y-6 sm:px-6 md:px-8">
         {faqs.map((faq, index) => (
           <div
@@ -101,16 +91,24 @@ const faqs = [
               <h2
                 className={`w-full text-sm font-semibold leading-snug transition-colors sm:text-base md:text-lg ${
                   faqActive === index
-                    ? "text-[#562EE7] dark:text-[#A47DE5] "
+                    ? "text-[#562EE7] dark:text-[#A47DE5]"
                     : "text-black dark:text-white"
                 }`}
               >
                 {faq.question}
               </h2>
+
               <button
+                type="button"
+                aria-expanded={faqActive === index}
+                aria-label={
+                  faqActive === index
+                    ? "Collapse answer"
+                    : "Expand answer"
+                }
                 className={`flex h-6 w-8 shrink-0 items-center justify-center rounded-full text-base font-bold transition-all duration-200 sm:h-7 sm:w-9 sm:text-lg ${
                   faqActive === index
-                    ? "bg-[#562EE7] dark:bg-[#A47DE5]  text-white"
+                    ? "bg-[#562EE7] text-white dark:bg-[#A47DE5]"
                     : "bg-black text-white"
                 }`}
               >

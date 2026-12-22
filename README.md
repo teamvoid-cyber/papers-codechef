@@ -1,167 +1,138 @@
- <p align="center"><a href="https://www.codechefvit.com" target="_blank"><img src="https://i.ibb.co/4J9LXxS/cclogo.png" width=160 title="CodeChef-VIT" alt="Codechef-VIT"></a>
+# DSU Papers
+
+<p align="center">
+  <strong>Your academic paper repository.</strong>
 </p>
-<h2 align="center"> Papers </h2>
-<br/>
 
+<p align="center">
+  A dedicated platform for accessing, browsing, and contributing previous examination question papers at Dayananda Sagar University.
+</p>
 
-> <p>Prepare to excel in your CATs and FATs with CodeChef-VIT's dedicated repository of past exam papers. Access key resources to review concepts, tackle challenging questions, and familiarize yourself with exam patterns. Boost your confidence, sharpen your strategy, and get ready to ace your exams!</p>
+---
 
-## 🌐 Deploy
+## About
 
-[https://papers.codechefvit.com](https://papers.codechefvit.com/)
+DSU Papers is a web-based academic resource repository designed to help students access previous examination question papers and prepare more effectively.
 
-## ⚙️ Tech Stack:
+The platform provides a searchable collection of papers, an integrated PDF viewer, and a contribution system where submitted papers can be reviewed by administrators before publication.
 
-- **Next.js** - Framework for React applications with server-side rendering.
-- **Tailwind CSS** - Utility-first CSS framework for rapid UI development.
-- **MongoDB & Mongoose** - Database and ODM for Node.js.
-- **Google Cloud Storage** - Media storage for papers and thumbnails.
-- **Shadcn/UI** - Pre-built components using Radix UI and Tailwind CSS.
-- **Upstash Redis** - Rate limiting for API routes.
-- **Fuse.js** - Fuzzy search for papers and subjects.
-- **JSZip** - Client-side bulk download as a ZIP.
-- **PostHog** - Anonymous usage analytics.
+## Features
 
-## 💡 Features:
+- Browse available examination question papers.
+- Search and explore papers using available academic filters.
+- View PDFs directly in the browser.
+- Download individual question papers.
+- Download multiple papers as a ZIP archive.
+- Pin frequently accessed subjects.
+- Submit question papers through the upload interface.
+- Admin review and approval before publication.
+- Responsive interface for different screen sizes.
 
-- Access a large collection of past CAT and FAT papers from VIT
-- Search papers by subject, slot, or course code
-- Download individual papers or bulk-download as a ZIP
-- Pin frequently used subjects for quick access
-- In-browser PDF viewer — no need to download just to read
-- Upload papers directly (pending admin approval)
-- Stay updated with new additions to the repository
+## Technology Stack
 
-## 🏁 Get Started
-Note: To get started with contributing to the repo visit [CONTRIBUTE.md](CONTRIBUTING.md)
+| Technology | Purpose |
+|---|---|
+| Next.js | React framework and application routing |
+| TypeScript | Type-safe development |
+| Tailwind CSS | Styling and responsive layouts |
+| MongoDB | Database |
+| Mongoose | MongoDB object modelling |
+| Backblaze B2 | PDF and thumbnail storage |
+| Shadcn/UI | User interface components |
+| Upstash Redis | API rate limiting |
+| Fuse.js | Fuzzy search |
+| JSZip | Bulk paper downloads |
+| PostHog | Product analytics |
 
-The repository has two branches, 'prod' and 'staging'.
+## Getting Started
 
-prod (Production Branch) represents the live, user-facing version of the project where bug-free, well-tested code resides. 
+### Prerequisites
 
-staging (Staging Branch) serves as a pre-production environment, where features and fixes are tested before they go live.
+Make sure you have the following installed:
 
-To get started, fork your own copy and clone your chosen branch. To clone a branch you can run the following:
+- Node.js
+- pnpm
+- Git
 
-Clone the 'prod' branch (production)
+You will also need the required environment variables and access to the configured database and storage services.
 
-```bash
-git clone -b prod https://github.com/<Your username>/papers-codechef.git
-```
-OR
-
-Clone the 'staging' branch (staging)
-
-```bash
-git clone -b staging https://github.com/<Your username>/papers-codechef.git
-```
-
-Run these commands on your bash/terminal and open it in a code editor of your choice.
-
-Run the following to install all the dependencies:
+### 1. Clone the repository
 
 ```bash
-pnpm i
+git clone <https://github.com/teamvoid-cyber/papers-codechef.git>
+cd papers-codechef
 ```
 
-To start your development server run:
+Replace `<YOUR_REPOSITORY_URL>` with the actual Git repository URL.
+
+### 2. Install dependencies
+
+```bash
+pnpm install
+```
+
+### 3. Configure environment variables
+
+Create a `.env` file in the project root using `.env.example` as a reference.
+
+Add the required database, storage, and service credentials.
+
+**Important:** Never commit `.env` or expose private credentials in source code.
+
+### 4. Start the development server
 
 ```bash
 pnpm dev
 ```
 
+Open the application at:
 
-Before getting started, please ensure that the .env file is properly configured. The .env.example file has been provided for your reference, with examples of environment variables to be listed.
+```text
+http://localhost:3000
+```
 
-## Developers
-Dev names and stats be seen in [github stats](https://github.com/CodeChefVIT/papers-codechef/graphs/contributors) page
+### 5. Build for production
 
-## Maintainers
-Our top maintainers, making sure the database of papers is maintained and upto-date.
-<table>
-  <tr>
-    <td align="center">
-      <a href="https://github.com/monami-somsaha">
-        <img src="https://github.com/monami-somsaha.png?size=200" width="140" height="140" alt="Monami Som Saha avatar" />
-      </a>
-      <br />
-      <b>Monami Som Saha</b>
-      <br />
-      <a href="https://github.com/monami-somsaha" title="GitHub: monami-somsaha">
-        <img src="http://www.iconninja.com/files/241/825/211/round-collaboration-social-github-code-circle-network-icon.svg" width="24" height="24" alt="GitHub icon" />
-      </a>
-      <a href="https://www.linkedin.com/in/monami-somsaha" title="LinkedIn: Monami Som Saha">
-        <img src="http://www.iconninja.com/files/863/607/751/network-linkedin-social-connection-circular-circle-media-icon.svg" width="24" height="24" alt="LinkedIn icon" />
-      </a>
-    </td>
-    <td align="center">
-      <a href="https://github.com/Skywalker-organa">
-        <img src="https://github.com/Skywalker-organa.png?size=200" width="140" height="140" alt="Sanjana Shyamsundar avatar" />
-      </a>
-      <br />
-      <b>Sanjana Shyamsundar</b>
-      <br />
-      <a href="https://github.com/Skywalker-organa" title="GitHub: Skywalker-organa">
-        <img src="http://www.iconninja.com/files/241/825/211/round-collaboration-social-github-code-circle-network-icon.svg" width="24" height="24" alt="GitHub icon" />
-      </a>
-      <a href="https://in.linkedin.com/in/sanjana-shyamsundar-156180332" title="LinkedIn: Sanjana Shyamsundar">
-        <img src="http://www.iconninja.com/files/863/607/751/network-linkedin-social-connection-circular-circle-media-icon.svg" width="24" height="24" alt="LinkedIn icon" />
-      </a>
-    </td>
-    <td align="center">
-      <a href="https://github.com/AqViolet">
-        <img src="https://github.com/AqViolet.png?size=200" width="140" height="140" alt="~Heet avatar" />
-      </a>
-      <br />
-      <b>Heet Jatania</b>
-      <br />
-      <a href="https://github.com/AqViolet" title="GitHub: AqViolet">
-        <img src="http://www.iconninja.com/files/241/825/211/round-collaboration-social-github-code-circle-network-icon.svg" width="24" height="24" alt="GitHub icon" />
-      </a>
-      <a href="https://www.linkedin.com/in/heet-jatania-4a1294275" title="LinkedIn: Heet Jatania">
-        <img src="http://www.iconninja.com/files/863/607/751/network-linkedin-social-connection-circular-circle-media-icon.svg" width="24" height="24" alt="LinkedIn icon" />
-      </a>
-    </td>
-    <td align="center">
-      <a href="https://github.com/samyamehta16">
-        <img src="https://github.com/samyamehta16.png?size=200" width="140" height="140" alt="Samya Mehta avatar" />
-      </a>
-      <br />
-      <b>Samya Mehta</b>
-      <br />
-      <a href="https://github.com/samyamehta16" title="GitHub: samyamehta16">
-        <img src="http://www.iconninja.com/files/241/825/211/round-collaboration-social-github-code-circle-network-icon.svg" width="24" height="24" alt="GitHub icon" />
-      </a>
-      <a href="https://in.linkedin.com/in/samyamehta16" title="LinkedIn: Samya Mehta">
-        <img src="http://www.iconninja.com/files/863/607/751/network-linkedin-social-connection-circular-circle-media-icon.svg" width="24" height="24" alt="LinkedIn icon" />
-      </a>
-    </td>
-    <td align="center">
-      <a href="https://github.com/aarushi-patidar">
-        <img src="https://github.com/aarushi-patidar.png?size=200" width="140" height="140" alt="Aarushi Patidar avatar" />
-      </a>
-      <br />
-      <b>Aarushi Patidar</b>
-      <br />
-      <a href="https://github.com/aarushi-patidar" title="GitHub: aarushi-patidar">
-        <img src="http://www.iconninja.com/files/241/825/211/round-collaboration-social-github-code-circle-network-icon.svg" width="24" height="24" alt="GitHub icon" />
-      </a>
-      <a href="https://in.linkedin.com/in/aarushi-patidar" title="LinkedIn: Aarushi Patidar">
-        <img src="http://www.iconninja.com/files/863/607/751/network-linkedin-social-connection-circular-circle-media-icon.svg" width="24" height="24" alt="LinkedIn icon" />
-      </a>
-    </td>
-  </tr>
-</table>
+```bash
+pnpm build
+```
 
+## Contributing
+
+Contributions and improvements are welcome.
+
+Please read [CONTRIBUTING.md](CONTRIBUTING.md) before submitting changes.
+
+When contributing, please:
+
+- Follow the existing project structure.
+- Test your changes before submitting.
+- Avoid committing credentials or private configuration.
+- Include screenshots for significant UI changes.
 
 ## Security
 
-If you find a security vulnerability, please do NOT open a public issue. See [SECURITY.md](SECURITY.md) for the responsible disclosure process.
+If you discover a security vulnerability, please avoid reporting it through a public issue.
+
+Refer to [SECURITY.md](SECURITY.md) for the responsible disclosure process.
+
+## Original Project Acknowledgement
+
+DSU Papers builds upon the original open-source project developed by **CodeChef-VIT**.
+
+We sincerely acknowledge the original contributors and maintainers whose work provided the foundation for this project.
+
+Original repository:
+https://github.com/CodeChefVIT/papers-codechef
+
+The original project's licence and applicable attribution notices are retained.
 
 ## License
 
-[![License](http://img.shields.io/:license-mit-blue.svg?style=flat-square)](http://badges.mit-license.org)
+This project retains the licensing terms of its original open-source foundation. Please refer to the [LICENSE](LICENSE) file for details.
+
+---
 
 <p align="center">
-	Made with :heart: by <a href="https://www.codechefvit.com" target="_blank">CodeChef-VIT</a>
+  Made with ❤️ for the DSU student community.
 </p>

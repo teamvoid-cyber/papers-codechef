@@ -1,3 +1,4 @@
+
 import type { MetadataRoute } from "next";
 
 interface ExtendedScreenshot {
@@ -9,43 +10,75 @@ interface ExtendedScreenshot {
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Papers: by CodeChefVIT",
-    short_name: "Papers",
+    name: "DSU Papers | Dayananda Sagar University",
+    short_name: "DSU Papers",
     description:
-      "Discover previous year question papers created by CodeChef-VIT at Vellore Institute of Technology",
+      "Discover, access and upload previous-year question papers and academic resources from Dayananda Sagar University.",
+
     start_url: "/",
     display: "standalone",
+
     background_color: "#10011a",
     theme_color: "#10011a",
+
     categories: [
       "education",
       "reference",
       "productivity",
-      "technology"
+      "technology",
     ],
+
     shortcuts: [
       {
-        "name": "Upload",
-        "short_name": "Upload",
-        "description": "Upload a paper",
-        "url": "/upload",
-        "icons": [
+        name: "Upload",
+        short_name: "Upload",
+        description: "Upload a question paper to DSU Papers",
+        url: "/upload",
+        icons: [
           {
-            "src": "/assets/icons/icon-192x192.webp",
-            "sizes": "192x192",
-            "type": "image/webp"
-          }
-        ]
+            src: "/assets/icons/icon-192x192.webp",
+            sizes: "192x192",
+            type: "image/webp",
+          },
+        ],
       },
     ],
+
     icons: [
-      { src: "/assets/icons/icon-192x192.webp", sizes: "192x192", type: "image/webp", purpose: "maskable" },
-      { src: "/assets/icons/icon-196x196.webp", sizes: "196x196", type: "image/webp" },
-      { src: "/assets/icons/icon-228x228.webp", sizes: "228x228", type: "image/webp" },
-      { src: "/assets/icons/icon-256x256.webp", sizes: "256x256", type: "image/webp" },
-      { src: "/assets/icons/icon-384x384.webp", sizes: "384x384", type: "image/webp" },
-      { src: "/assets/icons/icon-512x512.webp", sizes: "512x512", type: "image/webp", purpose: "maskable" },
+      {
+        src: "/assets/icons/icon-192x192.webp",
+        sizes: "192x192",
+        type: "image/webp",
+        purpose: "maskable",
+      },
+      {
+        src: "/assets/icons/icon-196x196.webp",
+        sizes: "196x196",
+        type: "image/webp",
+      },
+      {
+        src: "/assets/icons/icon-228x228.webp",
+        sizes: "228x228",
+        type: "image/webp",
+      },
+      {
+        src: "/assets/icons/icon-256x256.webp",
+        sizes: "256x256",
+        type: "image/webp",
+      },
+      {
+        src: "/assets/icons/icon-384x384.webp",
+        sizes: "384x384",
+        type: "image/webp",
+      },
+      {
+        src: "/assets/icons/icon-512x512.webp",
+        sizes: "512x512",
+        type: "image/webp",
+        purpose: "maskable",
+      },
     ],
+
     screenshots: [
       {
         src: "/screenshots/screenshot-hero.avif",

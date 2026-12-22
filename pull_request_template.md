@@ -1,34 +1,50 @@
 ## 📌 Purpose
-Explain the goal of this PR.  
-What problem does it solve, or what feature does it add?
+
+Explain the goal of this pull request.
+
+What problem does it solve, or what feature or improvement does it introduce?
 
 ---
 
-## Corresponding issue: closes #[Issue number]
+## 🔗 Corresponding Issue
+
+Closes #[Issue number]
 
 ---
 
 ## 🖼️ Showcase
-(Add screenshots, screen recordings, or terminal outputs if the PR affects the UI or workflows.)
+
+Add screenshots, screen recordings, or terminal outputs if the pull request affects the UI or application workflows.
 
 ---
 
 ## 🔧 Changes
-- List the major changes made in this PR.
-- Example:
-  - Added upcoming subjects section
-  - Fixed search bug in bulk approve
+
+List the major changes made in this pull request.
+
+-
+-
+-
 
 ---
 
 ## ➕ Additional Notes
-- Mention any bug fixes, known issues, or follow-ups needed.
-- Add any extra context or considerations for reviewers.
 
+Mention any:
 
-Examples of a good PR - 
+- Bug fixes.
+- Known issues.
+- Follow-up tasks.
+- Additional context or considerations for reviewers.
 
-https://github.com/CodeChefVIT/papers-codechef/pull/247
+---
 
+## ✅ Checklist
 
-**Note:** Open all pull requests to `staging` branch
+- [ ] I have tested my changes locally.
+- [ ] My changes do not introduce unintended regressions.
+- [ ] I have checked for TypeScript errors.
+- [ ] I have included screenshots where applicable.
+- [ ] I have not committed secrets or private credentials.
+
+**Note:** Open pull requests against the repository's designated target branch. Check the repository settings or maintainer instructions before submitting.

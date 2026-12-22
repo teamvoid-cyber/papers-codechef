@@ -45,15 +45,15 @@ export function EventLogo({ type = "default", className, size = "md" }: EventLog
           {/* Cyber Eye / Magnifier Outer Ring */}
           <circle cx="46" cy="44" r="28" stroke="url(#clueGlow)" strokeWidth="6" strokeDasharray="140 10" />
           <circle cx="46" cy="44" r="28" fill="url(#clueLens)" />
-          
+
           {/* Magnifier Handle */}
           <path d="M66 64 L84 84" stroke="url(#clueGlow)" strokeWidth="8" strokeLinecap="round" />
-          
+
           {/* Inner Code Bracket / Mystery Lock Element */}
           <path d="M38 38 L32 44 L38 50" stroke="#FFFFFF" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
           <path d="M54 38 L60 44 L54 50" stroke="#FFFFFF" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
           <circle cx="46" cy="44" r="3" fill="#38BDF8" />
-          
+
           {/* Glowing Sparkles */}
           <path d="M22 22 L24 26 L28 28 L24 30 L22 34 L20 30 L16 28 L20 26 Z" fill="#F472B6" />
           <path d="M74 20 L75.5 23 L78.5 24.5 L75.5 26 L74 29 L72.5 26 L69.5 24.5 L72.5 23 Z" fill="#38BDF8" />
@@ -88,7 +88,7 @@ export function EventLogo({ type = "default", className, size = "md" }: EventLog
               <stop offset="100%" stopColor="#E2E8F0" />
             </linearGradient>
           </defs>
-          
+
           {/* Tech Chef Hat Base */}
           <path
             d="M30 68 C30 55, 20 50, 32 35 C40 22, 60 22, 68 35 C80 50, 70 55, 70 68 Z"
@@ -112,7 +112,7 @@ export function EventLogo({ type = "default", className, size = "md" }: EventLog
     );
   }
 
-  // Default CodeChef-VIT Brand Logo Accent
+  // Default DSU Papers Brand Logo
   return (
     <div
       className={cn(
