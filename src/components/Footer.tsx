@@ -58,6 +58,7 @@ export default function Footer() {
 
           <Link href="/#hero">About DSU Papers</Link>
           <Link href="/#faq">FAQs</Link>
+          <Link href="/privacy">Privacy Policy</Link>
         </div>
 
         {/* Contributions */}
