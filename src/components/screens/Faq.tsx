@@ -3,6 +3,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { ChevronDown, HelpCircle } from "lucide-react";
 import RequestModal from "../ui/RequestModal";
 
 function Faq() {
@@ -29,12 +30,15 @@ function Faq() {
           Click the{" "}
           <Link
             href="/upload"
-            className="text-[#562EE7] underline dark:text-[#A47DE5]"
+            className="font-semibold text-purple-600 underline
+              decoration-purple-300 underline-offset-4
+              hover:text-purple-800 dark:text-purple-400
+              dark:hover:text-purple-300"
           >
             Upload
           </Link>{" "}
-          button at the top-right corner to submit your exam papers. Your
-          submission will be reviewed before publication.
+          button at the top-right corner to submit your exam papers.
+          Your submission will be reviewed before publication.
         </>
       ),
     },
@@ -68,69 +72,148 @@ function Faq() {
   const [faqActive, setFaqActive] = useState<number | null>(null);
 
   const handleClick = (index: number) => {
-    setFaqActive(faqActive === index ? null : index);
+    setFaqActive((current) => (current === index ? null : index));
   };
 
   return (
-    <>
-      <div
-        id="faq"
-        className="mb-8 w-full px-6 pt-16 text-center font-vipnabd text-4xl font-bold text-[#120020] dark:text-white lg:text-center lg:text-5xl"
-      >
-        Frequently Asked Questions
+    <section
+      id="faq"
+      className="relative mx-auto mt-16 w-full max-w-7xl
+        scroll-mt-24 overflow-hidden px-5 py-16
+        md:px-8"
+    >
+      {/* Background glow */}
+      <div className="pointer-events-none absolute right-0 top-20
+        -z-10 h-72 w-72 rounded-full bg-purple-500/10 blur-[100px]"
+      />
+
+      {/* Heading */}
+      <div className="mb-12 text-center">
+        <div className="mb-5 inline-flex items-center gap-2 rounded-full
+          border border-purple-200 bg-purple-50 px-4 py-2
+          text-xs font-bold uppercase tracking-widest text-purple-700
+          dark:border-purple-400/20 dark:bg-purple-500/10
+          dark:text-purple-300"
+        >
+          <HelpCircle className="h-4 w-4" />
+          Got Questions?
+        </div>
+
+        <h2 className="font-vipnabd text-3xl font-extrabold
+          tracking-tight text-gray-950 dark:text-white
+          sm:text-4xl md:text-5xl"
+        >
+          Frequently Asked{" "}
+          <span className="bg-gradient-to-r from-purple-600
+            via-indigo-500 to-purple-400 bg-clip-text text-transparent"
+          >
+            Questions
+          </span>
+        </h2>
+
+        <p className="mx-auto mt-5 max-w-2xl text-sm leading-7
+          text-gray-500 dark:text-gray-400 md:text-base"
+        >
+          Everything you need to know about DSU Papers,
+          finding resources, and contributing question papers.
+        </p>
       </div>
 
-      <div className="mx-auto mb-5 w-full max-w-5xl space-y-4 px-4 font-play sm:space-y-6 sm:px-6 md:px-8">
-        {faqs.map((faq, index) => (
-          <div
-            key={index}
-            className="cursor-pointer border-b border-[#453D60] px-2 py-3 sm:px-4 sm:py-4"
-            onClick={() => handleClick(index)}
-          >
-            <div className="flex w-full items-start justify-between gap-4 sm:gap-6">
-              <h2
-                className={`w-full text-sm font-semibold leading-snug transition-colors sm:text-base md:text-lg ${
-                  faqActive === index
-                    ? "text-[#562EE7] dark:text-[#A47DE5]"
-                    : "text-black dark:text-white"
-                }`}
-              >
-                {faq.question}
-              </h2>
+      {/* FAQ accordion */}
+      <div className="mx-auto max-w-4xl space-y-3">
+        {faqs.map((faq, index) => {
+          const isActive = faqActive === index;
 
+          return (
+            <div
+              key={index}
+              className={`overflow-hidden rounded-2xl border
+                transition-all duration-300
+                ${
+                  isActive
+                    ? "border-purple-300 bg-purple-50/70 shadow-md shadow-purple-950/5 dark:border-purple-500/40 dark:bg-[#1C1530]"
+                    : "border-purple-100 bg-white hover:border-purple-300 hover:shadow-sm dark:border-white/10 dark:bg-[#171126] dark:hover:border-purple-500/40"
+                }`}
+            >
               <button
                 type="button"
-                aria-expanded={faqActive === index}
-                aria-label={
-                  faqActive === index
-                    ? "Collapse answer"
-                    : "Expand answer"
-                }
-                className={`flex h-6 w-8 shrink-0 items-center justify-center rounded-full text-base font-bold transition-all duration-200 sm:h-7 sm:w-9 sm:text-lg ${
-                  faqActive === index
-                    ? "bg-[#562EE7] text-white dark:bg-[#A47DE5]"
-                    : "bg-black text-white"
-                }`}
+                onClick={() => handleClick(index)}
+                aria-expanded={isActive}
+                className="flex w-full items-center justify-between
+                  gap-4 px-5 py-5 text-left sm:px-6"
               >
-                {faqActive === index ? "−" : "+"}
-              </button>
-            </div>
+                <div className="flex items-center gap-4">
+                  <span className={`hidden h-9 w-9 shrink-0
+                    items-center justify-center rounded-xl
+                    text-sm font-bold sm:flex
+                    ${
+                      isActive
+                        ? "bg-purple-600 text-white"
+                        : "bg-purple-100 text-purple-700 dark:bg-purple-500/15 dark:text-purple-300"
+                    }`}
+                  >
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
 
-            <div
-              className={`overflow-hidden transition-all duration-300 ease-in-out ${
-                faqActive === index
-                  ? "max-h-40 opacity-100"
-                  : "max-h-0 opacity-0"
-              }`}
-            >
-              <p className="mt-2 text-xs text-black dark:text-white sm:text-sm md:text-base">
-                {faq.answer}
-              </p>
+                  <span
+                    className={`text-sm font-semibold leading-relaxed
+                      transition-colors sm:text-base
+                      ${
+                        isActive
+                          ? "text-purple-700 dark:text-purple-300"
+                          : "text-gray-900 dark:text-white"
+                      }`}
+                  >
+                    {faq.question}
+                  </span>
+                </div>
+
+                <span
+                  className={`flex h-9 w-9 shrink-0 items-center
+                    justify-center rounded-xl transition-all duration-300
+                    ${
+                      isActive
+                        ? "rotate-180 bg-purple-600 text-white"
+                        : "bg-purple-100 text-purple-700 dark:bg-white/10 dark:text-purple-300"
+                    }`}
+                >
+                  <ChevronDown className="h-5 w-5" />
+                </span>
+              </button>
+
+              <div
+                className={`grid transition-all duration-300 ease-in-out
+                  ${
+                    isActive
+                      ? "grid-rows-[1fr] opacity-100"
+                      : "grid-rows-[0fr] opacity-0"
+                  }`}
+              >
+                <div className="overflow-hidden">
+                  <div className="border-t border-purple-100 px-5
+                    pb-5 pt-4 dark:border-white/10 sm:px-6"
+                  >
+                    <p className="pl-0 text-sm leading-7
+                      text-gray-600 dark:text-gray-300 sm:pl-[3.25rem]
+                      sm:text-base"
+                    >
+                      {faq.answer}
+                    </p>
+                  </div>
+                </div>
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
-    </>
+
+      <p className="mt-10 text-center text-sm text-gray-500
+        dark:text-gray-400"
+      >
+        Still looking for something? Explore DSU Papers or request
+        the paper you need.
+      </p>
+    </section>
   );
 }
 

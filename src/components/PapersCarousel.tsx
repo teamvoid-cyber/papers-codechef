@@ -63,21 +63,36 @@ function PapersCarousel() {
 
   if (chunkedPapers.length === 0)
     return (
-      <div className="mt-3 px-4">
-        <p className="my-8 text-center font-play text-lg font-semibold md:block">
-          Upcoming Exams
-        </p>
-        <p className="my-8 text-center font-play text-lg font-semibold md:block">
-          <i>No more upcoming papers, Enjoy your break!</i>
-        </p>
-      </div>
-    );
+  <div className="mx-auto mt-10 w-full max-w-6xl px-6">
+    <div className="rounded-2xl border border-purple-200 bg-purple-50/70 px-6 py-12 text-center dark:border-white/10 dark:bg-[#171126]">
+
+      <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+        Upcoming Exams
+      </h2>
+
+      <p className="mt-3 text-sm text-gray-500 dark:text-gray-400 md:text-base">
+        No upcoming papers at the moment. Enjoy your break!
+      </p>
+
+    </div>
+  </div>
+);
 
   return (
     <div className="mt-3 px-4">
-      <p className="my-8 text-center font-play text-lg font-semibold md:block">
-        Upcoming Exams
-      </p>
+      <div className="mx-auto mb-6 mt-16 w-full max-w-6xl px-2">
+  <div className="mb-2 flex items-center gap-3">
+    <div className="h-8 w-1.5 rounded-full bg-indigo-500" />
+
+    <h2 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white md:text-3xl">
+      Upcoming Exams
+    </h2>
+  </div>
+
+  <p className="ml-5 text-sm text-gray-500 dark:text-gray-400 md:text-base">
+    Explore subjects with upcoming examination papers.
+  </p>
+</div>
 
       <Carousel
         opts={{ align: "start", loop: true }}

@@ -65,6 +65,10 @@ export interface IAdminPaper {
   is_selected?: boolean;
   ambiguous_tags: string[];
 }
+export interface IRejectedPaper extends IAdminPaper {
+  rejected_at: Date;
+  rejection_reason: string | null;
+}
 
 export interface ICourses {
   name: string;

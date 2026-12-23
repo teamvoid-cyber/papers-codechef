@@ -5,10 +5,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { GeistSans } from "geist/font/sans";
 import Script from "next/script";
 import type { Metadata } from "next";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
-import ChildrenWrapper from "@/components/ChildrenWrapper";
-import { CoursesProvider } from "@/context/courseContext";
+import AppShell from "@/components/AppShell";
 import { PostHogProvider } from "@/components/PostHogProvider";
 
 const siteTitle = "DSU Papers | Dayananda Sagar University";
@@ -95,13 +92,7 @@ export default function RootLayout({
           >
             <Toaster position="top-right" reverseOrder={false} />
 
-            <div className="bg-[#F3F5FF] dark:bg-[#070114]">
-              <CoursesProvider>
-                <Navbar />
-                <ChildrenWrapper>{children}</ChildrenWrapper>
-                <Footer />
-              </CoursesProvider>
-            </div>
+            <AppShell>{children}</AppShell>
           </ThemeProvider>
         </PostHogProvider>
       </body>

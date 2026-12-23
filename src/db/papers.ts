@@ -1,6 +1,10 @@
 
 import mongoose, { Schema, type Model } from "mongoose";
-import { type IPaper, type IAdminPaper } from "@/interface";
+import {
+  type IPaper,
+  type IAdminPaper,
+  type IRejectedPaper,
+} from "@/interface";
 
 const EXAM_TYPES = [
   "Internal Assessment 1",
@@ -51,7 +55,22 @@ const adminSchema = new Schema<IAdminPaper>({
   is_selected: { type: Boolean, default: false },
   ambiguous_tags: { type: [String], default: [] },
 });
-
+const rejectedSchema = new Schema<IRejectedPaper>({
+  file_url: { type: String, required: true },
+  thumbnail_url: { type: String, default: null },
+  subject: { type: String, default: null },
+  slot: { type: String, default: null },
+  year: { type: String, default: null },
+  exam: { type: String, enum: EXAM_TYPES, default: null },
+  semester: { type: String, enum: DSU_SEMESTERS, default: null },
+  campus: { type: String, enum: DSU_CAMPUSES, default: null },
+  school: { type: String, enum: DSU_SCHOOLS, default: null },
+  answer_key_included: { type: Boolean, default: false },
+  is_selected: { type: Boolean, default: false },
+  ambiguous_tags: { type: [String], default: [] },
+  rejected_at: { type: Date, default: Date.now },
+  rejection_reason: { type: String, default: null },
+});
 const paperSchema = new Schema<IPaper>({
   file_url: { type: String, required: true },
   thumbnail_url: { type: String, default: null },
@@ -67,6 +86,9 @@ const paperSchema = new Schema<IPaper>({
 
 export const PaperAdmin: Model<IAdminPaper> =
   mongoose.models.Admin ?? mongoose.model<IAdminPaper>("Admin", adminSchema);
+export const RejectedPaper: Model<IRejectedPaper> =
+  mongoose.models.RejectedPaper ??
+  mongoose.model<IRejectedPaper>("RejectedPaper", rejectedSchema);
 
 const Paper: Model<IPaper> =
   mongoose.models.Paper ?? mongoose.model<IPaper>("Paper", paperSchema);

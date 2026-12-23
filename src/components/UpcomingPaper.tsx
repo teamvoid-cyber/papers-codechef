@@ -1,3 +1,4 @@
+
 import {
   extractBracketContent,
   extractWithoutBracketContent,
@@ -16,9 +17,11 @@ interface PaperCardProps {
 }
 
 export default function PaperCard({ subject, slots }: PaperCardProps) {
+  const router = useRouter();
   const courseName = extractWithoutBracketContent(subject);
   const courseCode = extractBracketContent(subject);
   const { courses } = useCourses();
+
   const [pinned, setPinned] = useState<boolean>(false);
   const [paperCount, setPaperCount] = useState<number>(0);
 
@@ -27,13 +30,17 @@ export default function PaperCard({ subject, slots }: PaperCardProps) {
     setPinned(current);
 
     const saved = readPinnedSubjects();
+
     const updated = current
       ? [...new Set([...saved, subject])]
       : saved.filter((s) => s !== subject);
 
     localStorage.setItem("userSubjects", JSON.stringify(updated));
     window.dispatchEvent(new Event("userSubjectsChanged"));
-    if (!current) window.dispatchEvent(new Event("updatePapers"));
+
+    if (!current) {
+      window.dispatchEvent(new Event("updatePapers"));
+    }
   };
 
   useEffect(() => {
@@ -45,67 +52,80 @@ export default function PaperCard({ subject, slots }: PaperCardProps) {
     );
 
     if (courseName && Array.isArray(courses)) {
-      const matchedCourse = courses.find((course) => course.name === subject);
+      const matchedCourse = courses.find(
+        (course) => course.name === subject,
+      );
+
       setPaperCount(matchedCourse?.count ?? 0);
     } else {
       setPaperCount(0);
     }
   }, [subject, courseName, courses]);
 
-  const router = useRouter();
+  const handleCardClick = () => {
+    const queryParams = new URLSearchParams({ subject });
+    router.push(`/catalogue?${queryParams.toString()}`);
+  };
+
   return (
     <div
-      onClick={(e) => {
-        e.preventDefault();
-        const queryParams = new URLSearchParams({ subject });
-        router.push(`/catalogue?${queryParams.toString()}`);
-      }}
-      className={`h-full rounded-sm border-2 border-[#734DFF] bg-[#FFFFFF] text-black shadow-lg transition duration-150 ease-in-out dark:border-[#36266D] dark:bg-[#171720] dark:text-white ${
-        // ? "cursor-not-allowed opacity-60 hover:bg-[#FFFFFF] dark:hover:bg-[#171720]"
-        "cursor-pointer hover:bg-[#EFEAFF] hover:dark:bg-[#262635]"
-      }`}
+      onClick={handleCardClick}
+      className="group h-full cursor-pointer overflow-hidden rounded-2xl
+        border border-purple-200 bg-white text-gray-900
+        shadow-sm transition-all duration-300
+        hover:-translate-y-1 hover:border-purple-400
+        hover:shadow-xl hover:shadow-purple-950/10
+        dark:border-white/10 dark:bg-[#171126]
+        dark:text-white dark:hover:border-purple-500/50"
     >
-      <div className="border-b-2 border-[#453D60] p-2">
+      <div className="border-b border-purple-100 p-3 dark:border-white/10">
         <div className="flex items-start justify-between">
-          <h2 className="rounded-t-lg px-2 py-1 font-play text-base font-bold md:text-lg md:tracking-widest">
-            {courseCode}
-            <div className="text-sm font-normal">
+          <div className="px-2 py-1">
+            <h2 className="font-play text-base font-bold md:text-lg md:tracking-widest">
+              {courseCode}
+            </h2>
+
+            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
               {paperCount
                 ? `Papers available: ${paperCount}`
                 : "Click to explore"}
-            </div>
-          </h2>
+            </p>
+          </div>
 
           <button
+            type="button"
+            aria-label={pinned ? "Unpin subject" : "Pin subject"}
             onClick={(e) => {
               e.stopPropagation();
               handlePinToggle();
             }}
-            className="group z-10 mt-1 text-black dark:text-white"
+            className="z-10 mt-1 rounded-xl p-2 text-gray-700
+              transition-colors hover:bg-purple-100
+              dark:text-white dark:hover:bg-white/10"
           >
             <Pin
-              className={`h-6 w-6 transform stroke-current transition-all ${
+              className={`h-5 w-5 transition-all duration-200 ${
                 pinned
-                  ? "fill-violet-400 dark:fill-violet-500"
-                  : "fill-transparent group-hover:fill-violet-400 dark:group-hover:fill-violet-500"
-              } group-hover:scale-110`}
+                  ? "fill-violet-400 text-violet-500"
+                  : "fill-transparent text-current hover:fill-violet-400"
+              }`}
             />
           </button>
         </div>
       </div>
 
-      <div className="flex flex-col justify-between p-4">
+      <div className="flex h-full flex-col justify-between p-4">
         <h2 className="mt-2 font-play text-base font-bold md:text-xl">
           {courseName}
         </h2>
 
-        {
-          <div className="mt-4 flex flex-wrap gap-2 font-play">
-            {[...slots].sort().map((slotValue, index) => (
-              <Capsule key={index}>{slotValue}</Capsule>
-            ))}
-          </div>
-        }
+        <div className="mt-4 flex flex-wrap gap-2 font-play">
+          {[...slots].sort().map((slotValue, index) => (
+            <Capsule key={`${slotValue}-${index}`}>
+              {slotValue}
+            </Capsule>
+          ))}
+        </div>
       </div>
     </div>
   );

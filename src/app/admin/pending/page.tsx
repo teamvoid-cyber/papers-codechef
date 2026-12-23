@@ -80,6 +80,7 @@ export default function PendingPapersPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [publishingId, setPublishingId] = useState<string | null>(null);
+  const [rejectingId, setRejectingId] = useState<string | null>(null);
 
   const fetchPapers = useCallback(async () => {
     try {
@@ -153,6 +154,46 @@ export default function PendingPapersPage() {
       setPublishingId(null);
     }
   }
+
+async function handleReject(id: string) {
+  const confirmed = window.confirm(
+    "Are you sure you want to reject this paper? It will be moved to the rejected submissions collection.",
+  );
+
+  if (!confirmed) return;
+
+  try {
+    setRejectingId(id);
+
+    const response = await fetch(
+      `/api/admin/pending/${id}/reject`,
+      { method: "POST" },
+    );
+
+    const rawResult: unknown = await response.json();
+
+    if (!isApiResponse(rawResult, (data): data is unknown => true)) {
+      throw new Error("Invalid response received from server.");
+    }
+
+    if (!response.ok) {
+      throw new Error(rawResult.message ?? "Unable to reject paper");
+    }
+
+    alert("Paper rejected successfully!");
+
+    setPapers((current) =>
+      current.filter((paper) => paper._id !== id),
+    );
+  } catch (err) {
+    alert(
+      err instanceof Error ? err.message : "Something went wrong",
+    );
+  } finally {
+    setRejectingId(null);
+  }
+}
+
 
   useEffect(() => {
     void fetchPapers();
@@ -246,13 +287,24 @@ export default function PendingPapersPage() {
 
                 <button
                   onClick={() => void handlePublish(paper._id)}
-                  disabled={publishingId !== null}
+                  disabled={publishingId !== null || rejectingId !== null}
                   className="mt-5 ml-3 rounded-xl bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-500 disabled:opacity-50"
                 >
                   {publishingId === paper._id
                     ? "Publishing..."
                     : "Approve & Publish"}
                 </button>
+
+<button
+  onClick={() => void handleReject(paper._id)}
+  disabled={publishingId !== null || rejectingId !== null}
+  className="mt-5 ml-3 rounded-xl bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-500 disabled:opacity-50"
+>
+  {rejectingId === paper._id
+    ? "Rejecting..."
+    : "Reject"}
+</button>
+
               </div>
             ))}
           </div>

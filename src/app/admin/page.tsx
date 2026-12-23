@@ -1,7 +1,7 @@
 
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   LayoutDashboard,
@@ -11,10 +11,64 @@ import {
   LogOut,
   ShieldCheck,
 } from "lucide-react";
+type Submission = {
+  status: "Pending" | "Published" | "Rejected";
+};
+
+function isSubmission(value: unknown): value is Submission {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+
+  const paper = value as Record<string, unknown>;
+
+  return (
+    paper.status === "Pending" ||
+    paper.status === "Published" ||
+    paper.status === "Rejected"
+  );
+}
 
 export default function AdminDashboard() {
   const router = useRouter();
   const [loggingOut, setLoggingOut] = useState(false);
+  const [submissions, setSubmissions] = useState<Submission[]>([]);
+
+useEffect(() => {
+  async function fetchStats() {
+    try {
+      const response = await fetch("/api/admin/submissions", {
+        cache: "no-store",
+      });
+
+      const result: unknown = await response.json();
+
+      if (
+        !response.ok ||
+        typeof result !== "object" ||
+        result === null ||
+        !("data" in result) ||
+        !Array.isArray(result.data) ||
+        !result.data.every(isSubmission)
+      ) {
+        return;
+      }
+
+      setSubmissions(result.data);
+    } catch (error) {
+      console.error("Unable to load dashboard statistics:", error);
+    }
+  }
+
+  void fetchStats();
+}, []);
+
+const stats = {
+  total: submissions.length,
+  pending: submissions.filter((p) => p.status === "Pending").length,
+  published: submissions.filter((p) => p.status === "Published").length,
+  rejected: submissions.filter((p) => p.status === "Rejected").length,
+};
 
   async function handleLogout() {
     setLoggingOut(true);
@@ -73,6 +127,40 @@ export default function AdminDashboard() {
             Manage student submissions and maintain your academic paper repository.
           </p>
         </div>
+        <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  {[
+    {
+      title: "Total Submissions",
+      value: stats.total,
+      color: "text-purple-400",
+    },
+    {
+      title: "Published",
+      value: stats.published,
+      color: "text-green-400",
+    },
+    {
+      title: "Pending",
+      value: stats.pending,
+      color: "text-yellow-400",
+    },
+    {
+      title: "Rejected",
+      value: stats.rejected,
+      color: "text-red-400",
+    },
+  ].map((stat) => (
+    <div
+      key={stat.title}
+      className="rounded-2xl border border-white/10 bg-[#1B142B] p-5"
+    >
+      <p className="text-sm text-gray-400">{stat.title}</p>
+      <p className={`mt-3 text-3xl font-bold ${stat.color}`}>
+        {stat.value}
+      </p>
+    </div>
+  ))}
+</div>
 
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {[
@@ -96,11 +184,13 @@ export default function AdminDashboard() {
 
             return (
               <Link
-    href={item.title === "Pending Papers"
+    href={
+  item.title === "Pending Papers"
     ? "/admin/pending"
     : item.title === "Published Papers"
       ? "/admin/published"
-      : "#"}
+      : "/admin/submissions"
+}
     key={item.title}
     className="rounded-2xl border border-white/10 bg-[#1B142B] p-6 transition hover:border-purple-500/50"
   >

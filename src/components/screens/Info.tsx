@@ -6,6 +6,7 @@ import {
   Check,
   Filter,
   Book,
+  Sparkles,
 } from "lucide-react";
 import Image, { type StaticImageData } from "next/image";
 
@@ -22,74 +23,111 @@ function Info() {
     <>
       <section
         id="features"
-        className="flex scroll-mt-24 flex-col items-center justify-between px-6 py-12 md:scroll-mt-32 lg:flex-row"
+        className="relative mx-auto mt-20 flex w-full max-w-7xl
+          scroll-mt-24 flex-col items-center gap-12 overflow-hidden
+          px-6 py-16 md:scroll-mt-32 lg:flex-row lg:gap-8"
       >
-        <div className="w-full text-center lg:w-[50%] lg:text-left">
-          <div className="mb-8 font-vipnabd text-3xl font-extrabold text-black dark:text-white lg:text-5xl">
-            <span>Prepare to excel in </span>
-            <span>your CATs and FATs </span>
-            <span>with DSU Papers, </span>
-            <span>your dedicated </span>
-            <span>repository of past </span>
-            <span>exam papers.</span>
+        {/* Background glow */}
+        <div className="pointer-events-none absolute left-0 top-20 -z-10
+          h-72 w-72 rounded-full bg-purple-500/10 blur-[100px]" />
+
+        {/* Left content */}
+        <div className="w-full lg:w-1/2">
+          <div className="mb-5 inline-flex items-center gap-2 rounded-full
+            border border-purple-200 bg-purple-50 px-4 py-2 text-xs
+            font-bold uppercase tracking-widest text-purple-700
+            dark:border-purple-400/20 dark:bg-purple-500/10
+            dark:text-purple-300"
+          >
+            <Sparkles className="h-4 w-4" />
+            Made for DSU Students
           </div>
 
-          <div className="w-full">
-            <div className="w-full">
-              <div className="origin-top-left">
-                <div className="grid grid-cols-3 gap-2 overflow-hidden font-play text-xs text-black dark:text-white sm:text-sm lg:gap-4 lg:text-lg xl:text-base">
-                  <FeatureCard
-                    icon={<User size={24} />}
-                    text="No Sign-up required"
-                  />
+          <h2 className="font-vipnabd text-3xl font-extrabold leading-tight
+            tracking-tight text-gray-950 dark:text-white sm:text-4xl
+            lg:text-5xl"
+          >
+            Prepare to excel in your CATs and FATs with{" "}
+            <span className="bg-gradient-to-r from-purple-600 via-indigo-500
+              to-purple-400 bg-clip-text text-transparent"
+            >
+              DSU Papers.
+            </span>
+          </h2>
 
-                  <FeatureCard
-                    isHighlight
-                    highlightText="DSU"
-                    subText="Question Papers"
-                  />
+          <p className="mt-6 max-w-xl text-base leading-8 text-gray-600
+            dark:text-gray-400 md:text-lg"
+          >
+            Your dedicated repository of previous-year question papers.
+            Find the resources you need, prepare smarter, and approach
+            every examination with confidence.
+          </p>
 
-                  <FeatureCard
-                    icon={<Download size={24} />}
-                    text="Flexible Downloads"
-                  />
+          {/* Feature cards */}
+          <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+            <FeatureCard
+              icon={<User size={22} />}
+              text="No Sign-up Required"
+            />
 
-                  <FeatureCard
-                    icon={<Check size={24} />}
-                    text="Answer Key Available"
-                  />
+            <FeatureCard
+              icon={<Download size={22} />}
+              text="Flexible Downloads"
+            />
 
-                  <FeatureCard
-                    icon={<Filter size={24} />}
-                    text="Filtered Search"
-                  />
-                </div>
-              </div>
-            </div>
+            <FeatureCard
+              icon={<Check size={22} />}
+              text="Answer Keys Available"
+            />
+
+            <FeatureCard
+              icon={<Filter size={22} />}
+              text="Filtered Search"
+            />
+
+            <FeatureCard
+              isHighlight
+              highlightText="DSU"
+              subText="Question Papers"
+            />
           </div>
         </div>
 
-        <div className="mb-10 hidden h-[450px] w-[450px] justify-center p-5 lg:flex lg:h-[600px] lg:w-[500px]">
-          <Image
-            src={man1Image}
-            height={600}
-            width={500}
-            alt="Student exploring academic resources"
-            className="block dark:hidden"
-          />
+        {/* Right illustration */}
+        <div className="hidden w-full items-center justify-center
+          lg:flex lg:w-1/2"
+        >
+          <div className="relative flex h-[500px] w-full max-w-[500px]
+            items-center justify-center rounded-[2rem]
+            border border-purple-200/70 bg-purple-50/50 p-8
+            dark:border-white/10 dark:bg-[#171126]/60"
+          >
+            <div className="absolute inset-8 rounded-full bg-purple-400/10
+              blur-3xl" />
 
-          <Image
-            src={manImage}
-            height={600}
-            width={500}
-            alt="Student exploring academic resources"
-            className="hidden dark:block"
-          />
+            <Image
+              src={man1Image}
+              height={500}
+              width={450}
+              alt="Student exploring academic resources"
+              className="relative z-10 block max-h-full w-full object-contain
+                dark:hidden"
+            />
+
+            <Image
+              src={manImage}
+              height={500}
+              width={450}
+              alt="Student exploring academic resources"
+              className="relative z-10 hidden max-h-full w-full object-contain
+                dark:block"
+            />
+          </div>
         </div>
       </section>
 
       {/* PWA Installation */}
-      <div className="z-50 flex justify-center py-4 md:hidden">
+      <div className="z-50 flex justify-center py-6 md:hidden">
         <PWAInstallButton />
       </div>
     </>
@@ -115,14 +153,23 @@ const FeatureCard: React.FC<FeatureCardProps> = ({
 }) => {
   if (isHighlight) {
     return (
-      <div className="row-span-2 flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-[#7480FF8A] bg-[#EAEEFF] p-4 text-center dark:border-[#453D60] dark:bg-[#130E20]">
-        <Book className="md:hidden" />
+      <div className="flex min-h-28 flex-col items-center justify-center
+        gap-2 rounded-2xl border border-purple-300 bg-gradient-to-br
+        from-purple-100 to-indigo-50 p-4 text-center
+        shadow-sm dark:border-purple-400/30 dark:from-purple-500/15
+        dark:to-indigo-500/10"
+      >
+        <Book className="h-6 w-6 text-purple-600 dark:text-purple-300" />
 
-        <span className="text-xl font-bold text-black dark:text-white sm:text-3xl xl:text-5xl">
+        <span className="text-2xl font-extrabold text-purple-700
+          dark:text-purple-300 sm:text-3xl"
+        >
           {highlightText}
         </span>
 
-        <span className="break-words text-[10px] leading-tight text-black dark:text-white sm:text-sm">
+        <span className="text-xs font-medium text-gray-600
+          dark:text-gray-300 sm:text-sm"
+        >
           {subText}
         </span>
       </div>
@@ -130,10 +177,23 @@ const FeatureCard: React.FC<FeatureCardProps> = ({
   }
 
   return (
-    <div className="flex items-center gap-2 rounded-lg border-2 border-[#7480FF8A] bg-[#EAEEFF] p-2 text-left dark:border-[#453D60] dark:bg-[#130E20] sm:p-3">
-      <div className="shrink-0 pt-[1px]">{icon}</div>
+    <div className="flex min-h-28 flex-col items-start justify-center
+      gap-3 rounded-2xl border border-purple-200 bg-white p-4
+      shadow-sm transition-all duration-200 hover:-translate-y-1
+      hover:border-purple-400 hover:shadow-lg
+      dark:border-white/10 dark:bg-[#171126]
+      dark:hover:border-purple-500/50"
+    >
+      <div className="flex h-10 w-10 items-center justify-center
+        rounded-xl bg-purple-100 text-purple-700
+        dark:bg-purple-500/15 dark:text-purple-300"
+      >
+        {icon}
+      </div>
 
-      <span className="min-w-0 flex-1 break-words text-[10px] leading-snug text-black dark:text-white sm:text-xs sm:leading-tight">
+      <span className="text-sm font-semibold leading-snug text-gray-800
+        dark:text-gray-200"
+      >
         {text}
       </span>
     </div>
