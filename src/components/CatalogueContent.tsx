@@ -1,27 +1,35 @@
-
 "use client";
 
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import type { ReactNode } from "react";
 import axios from "axios";
+import Link from "next/link";
+import posthog from "posthog-js";
+import { Filter, Pin, BookOpen, Layers } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { type IPaper, type Filters, type ApiResponse } from "@/interface";
-import Card from "./Card";
-import Loader from "./ui/loader";
-import SideBar from "../components/SideBar";
-import Error from "./Error";
-import { Filter, Pin } from "lucide-react";
-import { Sheet, SheetContent, SheetTrigger } from "./ui/sheet";
-import SearchBarChild from "./Searchbar/searchbar-child";
-import Link from "next/link";
 import { useCourses } from "@/context/courseContext";
 import { FilterProvider, useFilters } from "@/context/filterContext";
-import posthog from "posthog-js";
+import { readPinnedSubjects } from "@/lib/utils/pinned-subjects";
+
+import Card from "./Card";
+import Loader from "./ui/loader";
+import SideBar from "./SideBar";
+import Error from "./Error";
+import {
+  Sheet,
+  SheetContent,
+  SheetTrigger,
+  SheetClose,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+} from "./ui/sheet";
+import SearchBarChild from "./Searchbar/searchbar-child";
 import EmptyState from "./ui/EmptyState";
 import SelectionToolbar from "./SelectionToolbar";
 import SortComponent from "./ui/sorting";
-import { readPinnedSubjects } from "@/lib/utils/pinned-subjects";
 
 const CatalogueContentInner = ({
   subject,
@@ -30,10 +38,12 @@ const CatalogueContentInner = ({
 }) => {
   const [isMounted, setIsMounted] = useState(false);
   const searchParams = useSearchParams();
+
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [pinned, setPinned] = useState<boolean>(false);
+  const [loading, setLoading] = useState(true);
+  const [pinned, setPinned] = useState(false);
   const [relatedSubjects, setRelatedSubjects] = useState<string[]>([]);
+
   const { courses } = useCourses();
 
   const [sortOption, setSortOption] = useState<
@@ -73,12 +83,25 @@ const CatalogueContentInner = ({
     isDownloading,
   } = useFilters();
 
-  // Reset pagination when subject changes
+  const activePaperCount = appliedFilters
+    ? filteredPapers.length
+    : papers.length;
+
+  const subjectName = subject?.split(" [")[0] ?? "Paper Catalogue";
+  const subjectCode = subject?.match(/\[([^\]]+)\]/)?.[1];
+
+  const activeFilterCount =
+    selectedExams.length +
+    selectedSlots.length +
+    selectedYears.length +
+    selectedSemesters.length +
+    selectedCampuses.length +
+    (selectedAnswerKeyIncluded ? 1 : 0);
+
   useEffect(() => {
     setCurrentPage(1);
   }, [subject, setCurrentPage]);
 
-  // Fetch related subjects
   useEffect(() => {
     if (!subject) {
       setRelatedSubjects([]);
@@ -93,9 +116,7 @@ const CatalogueContentInner = ({
           params: { subject },
         });
 
-        const data = res.data.data?.related_subjects;
-
-        setRelatedSubjects(data ?? []);
+        setRelatedSubjects(res.data.data?.related_subjects ?? []);
       } catch {
         setRelatedSubjects([]);
       }
@@ -104,7 +125,6 @@ const CatalogueContentInner = ({
     void fetchRelatedSubjects();
   }, [subject]);
 
-  // Initialize filters and pinned subjects
   useEffect(() => {
     setIsMounted(true);
 
@@ -136,9 +156,11 @@ const CatalogueContentInner = ({
         searchParams.get("answerkey") === "true",
       );
 
-      if (subjectName && Array.isArray(currentPinnedSubjects)) {
-        setPinned(currentPinnedSubjects.includes(subjectName));
-      }
+      setPinned(
+        subjectName
+          ? currentPinnedSubjects.includes(subjectName)
+          : false,
+      );
     }
   }, [
     searchParams,
@@ -150,7 +172,6 @@ const CatalogueContentInner = ({
     setSelectedAnswerKeyIncluded,
   ]);
 
-  // Pin and unpin subjects
   const handlePinToggle = () => {
     if (!subject) return;
 
@@ -173,50 +194,50 @@ const CatalogueContentInner = ({
     );
   };
 
-  // Fetch papers when subject changes or retry is requested
-const fetchPapers = useCallback(async () => {
-  if (!subject) return;
+  const fetchPapers = useCallback(async () => {
+    if (!subject) {
+      setLoading(false);
+      return;
+    }
 
-  setLoading(true);
-  setError(null);
+    setLoading(true);
+    setError(null);
 
-  try {
-    const papersResponse = await axios.get<ApiResponse<Filters>>(
-      "/api/papers",
-      {
-        params: { subject },
-      },
-    );
+    try {
+      const papersResponse = await axios.get<ApiResponse<Filters>>(
+        "/api/papers",
+        {
+          params: { subject },
+        },
+      );
 
-    const data = papersResponse.data.data!;
+      const data = papersResponse.data.data!;
 
-    const papersData = data?.papers ?? [];
+      setFilterOptions(data);
+      setPapers(data?.papers ?? []);
+    } catch (error) {
+      setPapers([]);
 
-    setFilterOptions(data);
-    setPapers(papersData);
-  } catch (error) {
-    setPapers([]);
+      setError(
+        axios.isAxiosError<ApiResponse<never>>(error)
+          ? (error.response?.data.message ?? "Error fetching papers")
+          : "Error fetching papers",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [subject, setPapers, setFilterOptions]);
 
-    setError(
-      axios.isAxiosError<ApiResponse<never>>(error)
-        ? (error.response?.data.message ?? "Error fetching papers")
-        : "Error fetching papers",
-    );
-  } finally {
-    setLoading(false);
-  }
-}, [subject, setPapers, setFilterOptions]);
+  useEffect(() => {
+    if (!isMounted || !subject) return;
 
-useEffect(() => {
-  if (!isMounted || !subject) return;
+    void fetchPapers();
+  }, [isMounted, subject, fetchPapers]);
 
-  void fetchPapers();
-}, [isMounted, subject, fetchPapers]);
-
-  // Apply filters and sorting
   useEffect(() => {
     if (!papers.length) {
       setFilteredPapers([]);
+      setAppliedFilters(false);
       return;
     }
 
@@ -241,7 +262,7 @@ useEffect(() => {
         ? selectedCampuses.includes(paper.campus)
         : true;
 
-      const answerkeyCondition = selectedAnswerKeyIncluded
+      const answerKeyCondition = selectedAnswerKeyIncluded
         ? paper.answer_key_included === true
         : true;
 
@@ -251,7 +272,7 @@ useEffect(() => {
         yearCondition &&
         semesterCondition &&
         campusCondition &&
-        answerkeyCondition
+        answerKeyCondition
       );
     });
 
@@ -284,231 +305,257 @@ useEffect(() => {
     setAppliedFilters,
   ]);
 
-  // Render paper cards
-  const renderGridItems = (paperList: IPaper[]): ReactNode[] | null => {
-    if (paperList.length === 0) return null;
-
-    const items: ReactNode[] = [];
-
-    paperList.forEach((paper) => {
-      items.push(
-        <Card
-          key={paper._id}
-          paper={paper}
-          onSelect={handleSelectPaper}
-          isSelected={selectedPapers.some(
-            (p) => p._id === paper._id,
-          )}
-        />,
-      );
-    });
-
-    return items;
+  const renderGridItems = (paperList: IPaper[]) => {
+    return paperList.map((paper) => (
+      <Card
+        key={paper._id}
+        paper={paper}
+        onSelect={handleSelectPaper}
+        isSelected={selectedPapers.some(
+          (p) => p._id === paper._id,
+        )}
+      />
+    ));
   };
 
-  // Avoid hydration mismatch
   if (!isMounted) {
     return <Loader />;
   }
 
   return (
-    <div className="relative flex min-h-screen justify-center p-0 md:justify-normal">
+    <div className="flex min-h-screen w-full items-stretch">
       {/* Desktop sidebar */}
       {papers.length > 0 && (
-        <div className="hidden !w-[22%] min-w-[22%] max-w-[22%] flex-shrink-0 md:block">
+        <aside className="hidden w-[22%] min-w-[240px] max-w-[320px] shrink-0 border-r border-gray-200 dark:border-white/10 md:block">
           <SideBar />
-        </div>
+        </aside>
       )}
 
-      <div className="w-full">
-        {/* Mobile filters */}
-        {papers.length > 0 && (
-          <Sheet>
-            <SheetTrigger className="mx-8 mt-8 block md:hidden">
-              <Button
-                variant="outline"
-                className="flex gap-2 border-2 border-black font-sans font-semibold hover:bg-slate-800 hover:text-white dark:border-[#434dba] dark:hover:border-white dark:hover:bg-slate-900"
-              >
-                <Filter size={18} />
-                Add Filters
-              </Button>
-            </SheetTrigger>
-
-            <SheetContent
-              side="left"
-              className="m-0 bg-[#f3f5ff] p-0 pt-4 dark:bg-[#070114]"
-            >
-              <SideBar />
-            </SheetContent>
-          </Sheet>
-        )}
-
-        {/* Catalogue header and controls */}
-        <div className="flex flex-col items-start p-7">
+      {/* Main catalogue */}
+      <main className="min-w-0 flex-1">
+        <div className="mx-auto w-full max-w-[1600px] px-4 py-6 sm:px-6 lg:px-8">
           {/* Mobile search */}
-          <div className="mb-8 flex w-full flex-col items-start md:hidden">
+          <div className="mb-6 md:hidden">
             <SearchBarChild initialSubjects={courses} />
           </div>
 
           {/* Subject heading */}
-          <div className="flex w-full items-center justify-between gap-4">
+          <header className="flex items-start justify-between gap-4">
             <div className="min-w-0">
-              <div
-                className="mb-3 inline-flex items-center rounded-full border border-purple-200 bg-purple-50 px-3 py-1 text-xs font-bold uppercase tracking-widest text-purple-700 dark:border-purple-400/20 dark:bg-purple-500/10 dark:text-purple-300"
-              >
-                DSU Academic Repository
+              <div className="mb-3 flex flex-wrap items-center gap-2">
+                <BookOpen
+                  size={16}
+                  className="text-[#734DFF] dark:text-[#B8A5FF]"
+                />
+
+                <span className="text-sm font-medium text-gray-500 dark:text-gray-400">
+                  Subject catalogue
+                </span>
+
+                {subjectCode && (
+                  <span className="rounded-md bg-[#734DFF]/10 px-2 py-1 text-xs font-semibold text-[#6541D8] dark:bg-[#734DFF]/20 dark:text-[#B8A5FF]">
+                    {subjectCode}
+                  </span>
+                )}
               </div>
 
-              <p className="mb-1 text-sm font-semibold text-purple-600 dark:text-purple-400">
-                {subject?.split("[")[1]?.replace("]", "")}
-              </p>
+              <h1 className="text-2xl font-bold leading-tight tracking-tight text-gray-950 dark:text-gray-100 sm:text-3xl lg:text-4xl">
+                {subjectName}
+              </h1>
 
-              <h2 className="text-2xl font-extrabold tracking-tight text-gray-950 dark:text-white sm:text-3xl md:text-4xl">
-                {subject?.split(" [")[0]}
-              </h2>
-
-              <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
-                Browse and explore available examination papers.
+              <p className="mt-2 text-sm leading-6 text-gray-600 dark:text-gray-400">
+                Browse previous-year question papers for this subject.
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={handlePinToggle}
-              aria-label={pinned ? "Unpin subject" : "Pin subject"}
-              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border transition-all duration-200 ${
-                pinned
-                  ? "border-purple-400 bg-purple-100 text-purple-700 dark:border-purple-400/40 dark:bg-purple-500/20 dark:text-purple-300"
-                  : "border-gray-200 bg-white text-gray-500 hover:border-purple-300 hover:bg-purple-50 hover:text-purple-600 dark:border-white/10 dark:bg-[#171126] dark:text-gray-300 dark:hover:border-purple-400/40"
-              }`}
-            >
-              <Pin
-                className={`h-5 w-5 transition-transform duration-200 ${
-                  pinned ? "rotate-[-25deg] fill-current" : ""
+            {/* Pin subject */}
+            {subject && (
+              <button
+                type="button"
+                onClick={handlePinToggle}
+                aria-label={pinned ? "Unpin subject" : "Pin subject"}
+                aria-pressed={pinned}
+                title={pinned ? "Unpin subject" : "Pin subject"}
+                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition-colors ${
+                  pinned
+                    ? "border-[#734DFF]/40 bg-[#734DFF]/10 text-[#734DFF] dark:text-[#B8A5FF]"
+                    : "border-gray-200 bg-white text-gray-500 hover:border-[#734DFF]/50 hover:text-[#734DFF] dark:border-white/10 dark:bg-[#171720] dark:text-gray-300"
                 }`}
+              >
+                <Pin
+                  size={19}
+                  className={pinned ? "fill-current" : ""}
+                />
+              </button>
+            )}
+          </header>
+
+          {/* Paper controls */}
+          {papers.length > 0 && (
+            <div className="mt-6 flex flex-col gap-4 border-y border-gray-200 py-4 dark:border-white/10">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Layers
+                    size={18}
+                    className="text-[#734DFF] dark:text-[#B8A5FF]"
+                  />
+
+                  <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100">
+                    Available papers
+                  </h2>
+
+                  <span className="rounded-md bg-[#734DFF]/10 px-2 py-1 text-xs font-semibold text-[#6541D8] dark:bg-[#734DFF]/20 dark:text-[#B8A5FF]">
+                    {activePaperCount}
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  {/* Mobile filters */}
+                  <div className="md:hidden">
+                    <Sheet>
+                      <SheetTrigger asChild>
+                        <Button
+                          variant="outline"
+                          className="flex items-center gap-2 rounded-lg"
+                        >
+                          <Filter size={16} />
+                          Filters
+
+                          {activeFilterCount > 0 && (
+                            <span className="rounded-md bg-[#734DFF]/10 px-1.5 text-xs text-[#734DFF] dark:text-[#B8A5FF]">
+                              {activeFilterCount}
+                            </span>
+                          )}
+                        </Button>
+                      </SheetTrigger>
+
+                      <SheetContent
+                        side="left"
+                        className="flex w-[min(88vw,360px)] flex-col gap-0 overflow-y-auto border-r border-gray-200 bg-white p-0 dark:border-white/10 dark:bg-[#101018]"
+                      >
+                        <SheetHeader className="sr-only">
+                          <SheetTitle>Paper filters</SheetTitle>
+                          <SheetDescription>
+                            Filter question papers by exam, slot, year
+                            and semester.
+                          </SheetDescription>
+                        </SheetHeader>
+
+                        <SideBar mobile />
+
+                        <div className="sticky bottom-0 mt-auto border-t border-gray-200 bg-white p-4 dark:border-white/10 dark:bg-[#101018]">
+                          <SheetClose asChild>
+                            <Button
+                              type="button"
+                              className="w-full rounded-lg bg-[#734DFF] text-white hover:bg-[#6340e8]"
+                            >
+                              Show {activePaperCount}{" "}
+                              {activePaperCount === 1 ? "paper" : "papers"}
+                            </Button>
+                          </SheetClose>
+                        </div>
+                      </SheetContent>
+                    </Sheet>
+                  </div>
+
+                  <SortComponent
+                    onSortChange={setSortOption}
+                    currentSort={sortOption}
+                  />
+                </div>
+              </div>
+
+              <SelectionToolbar
+                selectedCount={selectedPapers.length}
+                totalCount={activePaperCount}
+                onSelectAll={handleSelectAll}
+                onDeselectAll={handleDeselectAll}
+                onDownload={() => void handleDownloadSelected()}
+                isDownloading={isDownloading}
               />
-            </button>
-          </div>
-
-          {/* Sorting and selection toolbar */}
-          <div className="mb-6 mt-5 flex w-full flex-wrap items-center justify-start gap-3 sm:gap-4 md:mt-4 md:justify-end">
-            <div className="mt-6 flex w-full flex-col gap-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#171126] sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <p className="text-sm font-bold text-gray-900 dark:text-white">
-                  Paper controls
-                </p>
-
-                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                  Sort papers or select multiple papers to download.
-                </p>
-              </div>
-
-              <div className="flex flex-col gap-3 sm:items-end">
-                <SortComponent
-                  onSortChange={setSortOption}
-                  currentSort={sortOption}
-                />
-
-                <SelectionToolbar
-                  selectedCount={selectedPapers.length}
-                  totalCount={
-                    (appliedFilters ? filteredPapers : papers).length
-                  }
-                  onSelectAll={handleSelectAll}
-                  onDeselectAll={handleDeselectAll}
-                  onDownload={() => void handleDownloadSelected()}
-                  isDownloading={isDownloading}
-                />
-              </div>
             </div>
-          </div>
+          )}
 
           {/* Related subjects */}
           {relatedSubjects.length > 0 && (
-            <div className="mt-6 w-full rounded-2xl border border-purple-100 bg-gradient-to-br from-purple-50 to-white p-4 dark:border-purple-400/10 dark:from-purple-500/10 dark:to-[#171126] sm:p-5">
-              <div className="mb-3">
-                <p className="text-sm font-bold text-gray-900 dark:text-white">
-                  Explore related subjects
-                </p>
+            <section className="mt-6 rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-white/10 dark:bg-[#171720]">
+              <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                Related subjects
+              </h2>
 
-                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                  Discover papers from other subjects in your course.
-                </p>
-              </div>
-
-              <div className="flex flex-wrap gap-2">
+              <div className="mt-3 flex flex-wrap gap-2">
                 {relatedSubjects.map((sub) => (
                   <Link
                     key={sub}
                     href={`/catalogue?subject=${encodeURIComponent(sub)}`}
-                    className="inline-flex items-center gap-2 rounded-xl border border-purple-200 bg-white px-3 py-2 text-sm font-semibold text-purple-700 transition-all duration-200 hover:-translate-y-0.5 hover:border-purple-400 hover:bg-purple-100 hover:shadow-sm dark:border-purple-400/20 dark:bg-white/5 dark:text-purple-300 dark:hover:bg-purple-500/20"
+                    className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:border-[#734DFF]/50 hover:text-[#734DFF] dark:border-white/10 dark:bg-[#20202B] dark:text-gray-300 dark:hover:text-[#B8A5FF]"
                   >
                     {sub}
-                    <span aria-hidden="true">→</span>
                   </Link>
                 ))}
               </div>
-            </div>
+            </section>
           )}
-        </div>
 
-        {/* Papers grid */}
-        {loading ? (
-          <Loader />
-        ) : papers.length > 0 ? (
-          <div className="flex flex-col items-center">
-            <div
-              className={`grid h-fit w-full grid-cols-1 gap-5 px-3 pb-10 sm:grid-cols-2 sm:gap-6 sm:px-4 lg:grid-cols-3 xl:grid-cols-4 ${
-                filtersPulled ? "blur-xl" : ""
-              }`}
-            >
-              {appliedFilters ? (
-                paginatedPapers.length > 0 ? (
-                  renderGridItems(paginatedPapers)
+          {/* Papers grid */}
+          <section className="mt-6 pb-10">
+            {loading ? (
+              <Loader />
+            ) : papers.length > 0 ? (
+              <>
+                {paginatedPapers.length > 0 ? (
+                  <div
+                    className={`grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3 ${
+                      filtersPulled ? "blur-xl" : ""
+                    }`}
+                  >
+                    {renderGridItems(paginatedPapers)}
+                  </div>
                 ) : (
-                  <div className="col-span-full flex justify-center">
+                  <div className="flex justify-center py-8">
                     <EmptyState />
                   </div>
-                )
-              ) : (
-                renderGridItems(paginatedPapers)
-              )}
-            </div>
+                )}
 
-            {/* Pagination */}
-            {totalPages > 1 && (
-              <div className="mt-8 flex flex-wrap items-center justify-center gap-3 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#171126]">
-                <Button
-                  variant="outline"
-                  disabled={currentPage === 1}
-                  onClick={() => setCurrentPage(currentPage - 1)}
-                >
-                  ← Previous
-                </Button>
+                {/* Pagination */}
+                {totalPages > 1 && (
+                  <nav
+                    aria-label="Paper pagination"
+                    className="mt-8 flex flex-wrap items-center justify-center gap-3 border-t border-gray-200 pt-5 dark:border-white/10"
+                  >
+                    <Button
+                      variant="outline"
+                      disabled={currentPage === 1}
+                      onClick={() => setCurrentPage(currentPage - 1)}
+                    >
+                      Previous
+                    </Button>
 
-                <span className="rounded-xl bg-purple-50 px-4 py-2 text-sm font-bold text-purple-700 dark:bg-purple-500/10 dark:text-purple-300">
-                  Page {currentPage} of {totalPages}
-                </span>
+                    <span className="px-2 text-sm font-medium text-gray-600 dark:text-gray-300">
+                      Page {currentPage} of {totalPages}
+                    </span>
 
-                <Button
-                  variant="outline"
-                  disabled={currentPage === totalPages}
-                  onClick={() => setCurrentPage(currentPage + 1)}
-                >
-                  Next →
-                </Button>
-              </div>
+                    <Button
+                      variant="outline"
+                      disabled={currentPage === totalPages}
+                      onClick={() => setCurrentPage(currentPage + 1)}
+                    >
+                      Next
+                    </Button>
+                  </nav>
+                )}
+              </>
+            ) : (
+              <Error
+                filtersPulled={filtersPulled}
+                message={error ?? "No papers available for this subject."}
+                onRetry={() => void fetchPapers()}
+                isRetrying={loading}
+              />
             )}
-          </div>
-        ) : (
-          <Error
-  filtersPulled={filtersPulled}
-  message={error ?? "No papers available for this subject."}
-  onRetry={() => void fetchPapers()}
-  isRetrying={loading}
-/>
-        )}
-      </div>
+          </section>
+        </div>
+      </main>
     </div>
   );
 };
@@ -519,8 +566,7 @@ const CatalogueContent = () => {
 
   useEffect(() => {
     if (searchParams) {
-      const subjectName = searchParams.get("subject");
-      setSubject(subjectName);
+      setSubject(searchParams.get("subject"));
     }
   }, [searchParams]);
 

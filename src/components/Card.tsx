@@ -1,8 +1,6 @@
-
 "use client";
 
 import React from "react";
-import { type IPaper } from "@/interface";
 import Image from "next/image";
 import {
   X,
@@ -14,17 +12,15 @@ import {
   ExternalLink,
 } from "lucide-react";
 
+import { type IPaper } from "@/interface";
 import {
   extractBracketContent,
   extractWithoutBracketContent,
 } from "@/lib/utils/string";
-
 import {
   generateFileName,
   downloadFile,
 } from "@/lib/utils/download";
-
-import { Capsule } from "@/components/ui/capsule";
 import { cn } from "@/lib/utils";
 import PDFViewer from "@/components/newPdfViewer";
 import { PaperProvider } from "@/context/PaperContext";
@@ -104,7 +100,7 @@ const Card = ({
 
   // Open paper in a separate tab.
   const handlePaperOpen = () => {
-    window.open(`/paper/${paper._id}`, "_blank");
+    window.open(`/paper/${paper._id}`, "_blank", "noopener,noreferrer");
   };
 
   // Open PDF preview popup.
@@ -120,48 +116,47 @@ const Card = ({
         onClick={(event) => {
           const target = event.target as HTMLElement;
 
-          if (target.closest("button, input, svg")) return;
+          if (target.closest("button, input, label, a")) return;
 
           handlePaperOpen();
         }}
         className={cn(
-          "group cursor-pointer overflow-hidden rounded-xl border border-[#734DFF]/30 bg-white font-play shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-[#734DFF] hover:shadow-lg dark:border-[#36266D] dark:bg-[#171720] dark:hover:bg-[#20202c]",
+          "group flex h-full cursor-pointer flex-col overflow-hidden rounded-xl border border-gray-200 bg-white font-play transition-colors duration-200 hover:border-[#734DFF]/60 dark:border-white/10 dark:bg-[#171720] dark:hover:border-[#734DFF]/60",
           isSelected &&
-            "-translate-y-0.5 border-[#734DFF] bg-[#EFEAFF] shadow-md ring-2 ring-[#7480FF] dark:bg-[#262635]",
+            "border-[#734DFF] ring-2 ring-[#734DFF]/20 dark:border-[#927AFF]",
         )}
       >
-        {/* Thumbnail */}
-        <div className="relative overflow-hidden bg-[#F4F1FF] dark:bg-[#20202c]">
+        {/* Paper Thumbnail */}
+        <div className="relative flex h-[180px] items-center justify-center overflow-hidden border-b border-gray-200 bg-[#F5F4FA] dark:border-white/10 dark:bg-[#20202B] md:h-[210px]">
           {paper.thumbnail_url ? (
             <Image
               src={paper.thumbnail_url}
               alt={paper.subject}
               width={320}
               height={180}
-              className="h-[180px] w-full object-cover p-3 transition-transform duration-300 group-hover:scale-[1.03] md:h-[220px]"
+              className="h-full w-full object-contain p-4"
             />
           ) : (
-            <div className="flex h-[180px] w-full items-center justify-center text-[#734DFF] md:h-[220px]">
-              <FileText size={52} strokeWidth={1.3} />
+            <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-[#734DFF]/15 bg-white text-[#734DFF] dark:border-white/10 dark:bg-[#292635] dark:text-[#B8A5FF]">
+              <FileText size={32} strokeWidth={1.5} />
             </div>
           )}
 
-          {/* Preview Badge */}
-          <div className="absolute right-3 top-3 rounded-full border border-white/20 bg-black/60 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-white backdrop-blur">
-            PDF Paper
-          </div>
+          <span className="absolute right-3 top-3 rounded-md border border-gray-200 bg-white px-2 py-1 text-[10px] font-semibold tracking-wide text-gray-600 dark:border-white/10 dark:bg-[#171720] dark:text-gray-300">
+            PDF
+          </span>
         </div>
 
         {/* Paper Information */}
-        <div className="space-y-3 p-4">
-          {/* Subject Code */}
-          <div className="flex items-center justify-between gap-2">
-            <span className="rounded-md bg-[#734DFF]/10 px-2.5 py-1 text-xs font-semibold text-[#734DFF] dark:bg-[#734DFF]/20 dark:text-[#B8A5FF]">
+        <div className="flex flex-1 flex-col gap-3 p-4 sm:p-5">
+          {/* Subject Code and Answer Key */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="rounded-md bg-[#734DFF]/10 px-2 py-1 text-xs font-semibold text-[#6541D8] dark:bg-[#734DFF]/20 dark:text-[#B8A5FF]">
               {extractBracketContent(paper.subject) ?? "SUBJECT"}
             </span>
 
             {paper.answer_key_included && (
-              <span className="flex items-center gap-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+              <span className="flex items-center gap-1 text-xs font-medium text-emerald-700 dark:text-emerald-400">
                 <Check size={14} />
                 Answer Key
               </span>
@@ -169,54 +164,61 @@ const Card = ({
           </div>
 
           {/* Subject Name */}
-          <h3 className="line-clamp-2 min-h-[48px] text-base font-semibold leading-6 text-gray-900 dark:text-white">
+          <h3 className="line-clamp-2 min-h-[48px] text-base font-semibold leading-6 text-gray-900 dark:text-gray-100">
             {extractWithoutBracketContent(paper.subject)}
           </h3>
 
-          {/* Paper Details */}
-          <div className="flex flex-wrap gap-2">
-            <Capsule>{paper.exam}</Capsule>
-            <Capsule>{paper.slot}</Capsule>
-            <Capsule>{paper.year}</Capsule>
-            <Capsule>{paper.semester}</Capsule>
+          {/* Paper Metadata */}
+          <div className="flex flex-wrap gap-1.5">
+            {[paper.exam, paper.slot, paper.year, paper.semester].map(
+              (detail, index) => (
+                <span
+                  key={index}
+                  className="rounded-md border border-gray-200 bg-gray-50 px-2 py-1 text-xs font-medium text-gray-600 dark:border-white/10 dark:bg-white/5 dark:text-gray-300"
+                >
+                  {detail}
+                </span>
+              ),
+            )}
 
-            {paper.school && <Capsule>{paper.school}</Capsule>}
+            {paper.school && (
+              <span className="rounded-md border border-gray-200 bg-gray-50 px-2 py-1 text-xs font-medium text-gray-600 dark:border-white/10 dark:bg-white/5 dark:text-gray-300">
+                {paper.school}
+              </span>
+            )}
           </div>
         </div>
 
         {/* Card Actions */}
-        <div className="flex items-center justify-between border-t border-gray-100 px-4 py-3 dark:border-white/10">
-          {/* Selection */}
+        <div className="flex items-center justify-between gap-2 border-t border-gray-200 px-4 py-3 dark:border-white/10 sm:px-5">
           {isShow ? (
             <label
               className="flex cursor-pointer items-center gap-2 text-sm text-gray-600 dark:text-gray-300"
               onClick={(event) => event.stopPropagation()}
             >
               <input
+                type="checkbox"
                 checked={isSelected}
                 onChange={handleCheckboxChange}
-                onClick={(event) => event.stopPropagation()}
                 className="h-4 w-4 cursor-pointer accent-[#734DFF]"
-                type="checkbox"
               />
               Select
             </label>
           ) : (
-            <span className="text-xs text-gray-400">
+            <span className="text-xs text-gray-500 dark:text-gray-400">
               DSU Papers
             </span>
           )}
 
-          {/* Preview and Download */}
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={handlePreviewOpen}
               aria-label="Preview paper"
               title="Preview paper"
-              className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#734DFF]/10 text-[#734DFF] transition hover:bg-[#734DFF] hover:text-white dark:bg-[#734DFF]/20 dark:text-[#B8A5FF] dark:hover:bg-[#734DFF] dark:hover:text-white"
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 text-gray-600 transition-colors hover:border-[#734DFF] hover:text-[#734DFF] dark:border-white/15 dark:text-gray-300 dark:hover:text-[#B8A5FF]"
             >
-              <Eye size={19} />
+              <Eye size={18} />
             </button>
 
             <button
@@ -233,23 +235,26 @@ const Card = ({
                 event.stopPropagation();
                 void handleDownload(paper);
               }}
-              className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#734DFF] text-white transition hover:bg-[#5E35D5] disabled:cursor-wait disabled:opacity-50"
+              className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#734DFF] text-white transition-colors hover:bg-[#5E35D5] disabled:cursor-wait disabled:opacity-50"
             >
               {isDownloading ? (
-                <Loader2 size={19} className="animate-spin" />
+                <Loader2 size={18} className="animate-spin" />
               ) : (
-                <Download size={19} />
+                <Download size={18} />
               )}
             </button>
           </div>
         </div>
       </div>
 
-      {/* Improved PDF Preview Modal */}
+      {/* PDF Preview Modal */}
       {previewOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 backdrop-blur-sm sm:p-6"
           onClick={() => setPreviewOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Paper preview"
         >
           <div
             className="relative flex h-full max-h-[95vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#171720] shadow-2xl"
@@ -263,8 +268,8 @@ const Card = ({
                 </div>
 
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-purple-400">
-                    DSU Academic Repository
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#B8A5FF]">
+                    DSU Papers
                   </p>
 
                   <h2 className="mt-1 truncate text-sm font-semibold text-white sm:text-base">
@@ -286,7 +291,7 @@ const Card = ({
                   disabled={isDownloading}
                   title="Download paper"
                   aria-label="Download paper"
-                  className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 text-white transition hover:bg-[#734DFF] disabled:opacity-50"
+                  className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 text-white transition-colors hover:bg-[#734DFF] disabled:opacity-50"
                 >
                   {isDownloading ? (
                     <Loader2 size={18} className="animate-spin" />
@@ -298,7 +303,7 @@ const Card = ({
                 <button
                   type="button"
                   onClick={() => setPreviewOpen(false)}
-                  className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 text-white transition hover:bg-red-500"
+                  className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 text-white transition-colors hover:bg-red-500"
                   aria-label="Close paper preview"
                   title="Close preview"
                 >
@@ -322,17 +327,17 @@ const Card = ({
               </PaperProvider>
             </div>
 
-            {/* Footer */}
+            {/* Preview Footer */}
             <div className="flex items-center justify-between gap-3 border-t border-white/10 bg-[#20202c] px-4 py-2.5">
               <p className="truncate text-xs text-gray-400">
-                {paper.school ?? "DSU"}· {paper.semester}
+                {paper.school ?? "DSU"} · {paper.semester}
               </p>
 
               <a
                 href={`/paper/${paper._id}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex shrink-0 items-center gap-1.5 text-xs font-medium text-[#B8A5FF] transition hover:text-white"
+                className="flex shrink-0 items-center gap-1.5 text-xs font-medium text-[#B8A5FF] transition-colors hover:text-white"
               >
                 Open full page
                 <ExternalLink size={13} />
