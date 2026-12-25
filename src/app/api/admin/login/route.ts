@@ -31,20 +31,30 @@ export async function POST(req: Request) {
     if (typeof password !== "string" || password.length === 0) {
       return NextResponse.json(
         { success: false, message: "Password is required." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
-    // Rate-limit admin login attempts.
-    if (adminLoginRatelimit) {
+    // Require rate limiting in production.
+    if (!adminLoginRatelimit) {
+      if (process.env.NODE_ENV === "production") {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "Login protection is temporarily unavailable.",
+          },
+          { status: 503 },
+        );
+      }
+    } else {
       const forwardedFor = req.headers.get("x-forwarded-for");
       const ip =
-  req.headers.get("x-real-ip") ??
-  forwardedFor?.split(",").pop()?.trim() ??
-  "unknown";
+        req.headers.get("x-real-ip") ??
+        forwardedFor?.split(",").pop()?.trim() ??
+        "unknown";
 
       const { success } = await adminLoginRatelimit.limit(
-        `admin-login:${ip}`
+        `admin-login:${ip}`,
       );
 
       if (!success) {
@@ -53,7 +63,7 @@ export async function POST(req: Request) {
             success: false,
             message: "Too many login attempts. Please try again later.",
           },
-          { status: 429 }
+          { status: 429 },
         );
       }
     }
@@ -63,7 +73,7 @@ export async function POST(req: Request) {
     if (!matches) {
       return NextResponse.json(
         { success: false, message: "Invalid admin password." },
-        { status: 401 }
+        { status: 401 },
       );
     }
 
@@ -78,7 +88,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json(
       { success: false, message: "Login failed." },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
