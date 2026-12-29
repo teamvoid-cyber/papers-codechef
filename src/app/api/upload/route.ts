@@ -57,19 +57,15 @@ function getFormString(formData: FormData, key: string): string {
 }
 
 async function getActualFileType(file: File): Promise<string | null> {
+  // Read the first 1024 bytes to detect PDF headers.
   const bytes = new Uint8Array(
-    await file.slice(0, 12).arrayBuffer()
+    await file.slice(0, 1024).arrayBuffer()
   );
 
-  // PDF
-  if (
-    bytes.length >= 5 &&
-    bytes[0] === 0x25 &&
-    bytes[1] === 0x50 &&
-    bytes[2] === 0x44 &&
-    bytes[3] === 0x46 &&
-    bytes[4] === 0x2d
-  ) {
+  const header = Buffer.from(bytes).toString("latin1");
+
+  // PDF: header may appear within the first 1024 bytes.
+  if (/%PDF-\d\.\d/.test(header)) {
     return "application/pdf";
   }
 
