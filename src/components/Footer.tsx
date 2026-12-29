@@ -87,7 +87,7 @@ export default function Footer() {
         <br />
 
         <span className="text-sm opacity-80">
-          Built upon an original open-source project by{" "}
+          A student-driven initiative for the DSU community.
           <a
             href="https://github.com/CodeChefVIT/papers-codechef"
             target="_blank"
