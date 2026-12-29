@@ -1,5 +1,6 @@
+
 import React from "react";
-import { Bookmark } from "lucide-react";
+import { Bookmark, Snowflake, Gift, Sparkles } from "lucide-react";
 import SearchBar from "../Searchbar/searchbar";
 import PapersCarousel from "../PapersCarousel";
 import PinnedPapersCarousel from "../PinnedPapersCarousel";
@@ -7,20 +8,51 @@ import PinnedPapersCarousel from "../PinnedPapersCarousel";
 const Hero = () => {
   return (
     <div id="hero" className="flex flex-col">
-      {/* DSU Introduction */}
-      <section className="mx-auto mt-16 w-full max-w-6xl px-6 text-center md:mt-20">
-        <p className="mb-3 text-sm font-semibold tracking-wide text-purple-700 dark:text-purple-400">
-          Dayananda Sagar University
-        </p>
+      {/* Christmas Introduction */}
+      <section className="relative mx-auto mt-12 w-full max-w-6xl overflow-hidden rounded-3xl border border-purple-200/60 bg-gradient-to-br from-purple-50 via-white to-amber-50/70 px-6 py-12 text-center dark:border-purple-400/10 dark:from-[#211333] dark:via-[#15101e] dark:to-[#241b18] md:mt-16 md:py-16">
+        {/* Decorative snowflakes */}
+        <Snowflake
+          className="absolute left-8 top-8 text-purple-300/50 dark:text-purple-300/20"
+          size={30}
+        />
+        <Snowflake
+          className="absolute right-10 top-12 text-amber-400/50 dark:text-amber-300/30"
+          size={24}
+        />
+        <Sparkles
+          className="absolute bottom-8 left-12 text-amber-400/50 dark:text-amber-300/30"
+          size={25}
+        />
+        <Snowflake
+          className="absolute bottom-10 right-8 text-purple-300/50 dark:text-purple-300/20"
+          size={28}
+        />
 
-        <h1 className="text-4xl font-bold tracking-tight text-gray-950 dark:text-white sm:text-5xl md:text-6xl">
-          DSU Question Papers
-        </h1>
+        <div className="relative z-10">
+          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-purple-200/70 bg-white/70 px-4 py-2 text-sm font-semibold text-purple-700 shadow-sm dark:border-purple-300/15 dark:bg-white/[0.05] dark:text-purple-300">
+            <Gift size={16} />
+            Season&apos;s Greetings from DSU Papers
+            <Sparkles size={15} className="text-amber-500" />
+          </div>
 
-        <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-gray-600 dark:text-gray-400 md:text-lg">
-          Find previous-year question papers across schools,
-          semesters and examinations.
-        </p>
+          <p className="mb-3 text-sm font-semibold tracking-wide text-purple-700 dark:text-purple-400">
+            Dayananda Sagar University
+          </p>
+
+          <h1 className="text-4xl font-bold tracking-tight text-gray-950 dark:text-white sm:text-5xl md:text-6xl">
+            DSU Question Papers
+            <span className="ml-2 inline-block text-amber-500">✦</span>
+          </h1>
+
+          <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-gray-600 dark:text-gray-400 md:text-lg">
+            Find previous-year question papers across schools,
+            semesters and examinations.
+          </p>
+
+          <p className="mt-6 text-sm font-medium text-purple-700 dark:text-purple-300">
+            🎄 Wishing the DSU student community a joyful holiday season!
+          </p>
+        </div>
       </section>
 
       {/* Search */}

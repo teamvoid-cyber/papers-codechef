@@ -7,6 +7,7 @@ import Script from "next/script";
 import type { Metadata } from "next";
 import AppShell from "@/components/AppShell";
 import { PostHogProvider } from "@/components/PostHogProvider";
+import Snowfall from "@/components/Snowfall";
 
 const siteTitle = "DSU Papers | Dayananda Sagar University";
 
@@ -60,7 +61,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${GeistSans.variable}`}  suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${GeistSans.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         <meta
           name="google-site-verification"
@@ -91,6 +96,9 @@ export default function RootLayout({
             disableTransitionOnChange
           >
             <Toaster position="top-right" reverseOrder={false} />
+
+            {/* Christmas Snowfall */}
+            <Snowfall />
 
             <AppShell>{children}</AppShell>
           </ThemeProvider>
